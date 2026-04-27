@@ -1,0 +1,141 @@
+package io.github.mrfastwind.steamlibraryfixer.ui;
+
+import io.github.mrfastwind.steamlibraryfixer.core.SteamApp;
+import io.github.mrfastwind.steamlibraryfixer.core.SteamLibrary;
+import io.github.mrfastwind.steamlibraryfixer.core.SteamPathResolver;
+
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeModel;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Dashboard extends JFrame {
+
+    private JTree libraryTree;
+    private DefaultTreeModel treeModel;
+    private DefaultMutableTreeNode rootNode;
+    private JTextField searchField;
+    private DefaultListModel<SteamApp> appListModel;
+    private JList<SteamApp> appList;
+    private JLabel statusLabel;
+    private String currentSteamPath;
+    private List<SteamApp> allApps = new ArrayList<>();
+
+    public Dashboard() {
+        super("Steam Library Fixer");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        initUI();
+        pack();
+        setLocationRelativeTo(null);
+        loadLibraries(currentSteamPath);
+    }
+
+    private void initUI() {
+        setLayout(new BorderLayout());
+
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        splitPane.setDividerLocation(250);
+
+        rootNode = new DefaultMutableTreeNode("Steam Libraries");
+        treeModel = new DefaultTreeModel(rootNode);
+        libraryTree = new JTree(treeModel);
+        libraryTree.setRootVisible(true);
+        JScrollPane treeScroll = new JScrollPane(libraryTree);
+
+        JPanel rightPanel = new JPanel(new BorderLayout());
+
+        JPanel searchPanel = new JPanel(new BorderLayout());
+        searchField = new JTextField();
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { filterApps(); }
+            public void removeUpdate(DocumentEvent e) { filterApps(); }
+            public void changedUpdate(DocumentEvent e) { filterApps(); }
+        });
+        searchPanel.add(new JLabel("Search: "), BorderLayout.WEST);
+        searchPanel.add(searchField, BorderLayout.CENTER);
+        rightPanel.add(searchPanel, BorderLayout.NORTH);
+
+        appListModel = new DefaultListModel<>();
+        appList = new JList<>(appListModel);
+        rightPanel.add(new JScrollPane(appList), BorderLayout.CENTER);
+
+        splitPane.setLeftComponent(treeScroll);
+        splitPane.setRightComponent(rightPanel);
+        add(splitPane, BorderLayout.CENTER);
+
+        JToolBar statusBar = new JToolBar();
+        statusLabel = new JLabel("Path: detecting...");
+        statusBar.add(statusLabel);
+        statusBar.addSeparator();
+        JButton changePathButton = new JButton("Change Path");
+        changePathButton.addActionListener(e -> changeSteamPath());
+        statusBar.add(changePathButton);
+        add(statusBar, BorderLayout.SOUTH);
+    }
+
+    private void loadLibraries(String steamPath) {
+        rootNode.removeAllChildren();
+        allApps.clear();
+        appListModel.clear();
+
+        List<SteamLibrary> libraries = SteamPathResolver.resolveLibraries(steamPath);
+        if (libraries.isEmpty()) {
+            statusLabel.setText("No Steam libraries found at: " + (steamPath != null ? steamPath : "default path"));
+            treeModel.reload();
+            return;
+        }
+
+        for (SteamLibrary lib : libraries) {
+            DefaultMutableTreeNode libNode = new DefaultMutableTreeNode(lib);
+            SteamPathResolver.loadAppsForLibrary(lib);
+            for (SteamApp app : lib.getApps()) {
+                libNode.add(new DefaultMutableTreeNode(app));
+                allApps.add(app);
+            }
+            rootNode.add(libNode);
+        }
+
+        treeModel.reload();
+        updateAppList(allApps);
+        currentSteamPath = steamPath;
+        SteamLibrary first = libraries.isEmpty() ? null : libraries.get(0);
+        statusLabel.setText("Path: " + (first != null ? first.getPath() : "unknown"));
+    }
+
+    private void updateAppList(List<SteamApp> apps) {
+        appListModel.clear();
+        for (SteamApp app : apps) {
+            appListModel.addElement(app);
+        }
+    }
+
+    private void filterApps() {
+        String query = searchField.getText().toLowerCase();
+        if (query.isEmpty()) {
+            updateAppList(allApps);
+            return;
+        }
+        List<SteamApp> filtered = new ArrayList<>();
+        for (SteamApp app : allApps) {
+            if (app.getName().toLowerCase().contains(query) ||
+                String.valueOf(app.getAppId()).contains(query)) {
+                filtered.add(app);
+            }
+        }
+        updateAppList(filtered);
+    }
+
+    private void changeSteamPath() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        int result = chooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            String newPath = chooser.getSelectedFile().getAbsolutePath();
+            loadLibraries(newPath);
+        }
+    }
+}
