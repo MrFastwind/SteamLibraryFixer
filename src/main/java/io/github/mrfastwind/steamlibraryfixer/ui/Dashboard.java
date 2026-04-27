@@ -26,7 +26,12 @@ public class Dashboard extends JFrame {
     private List<SteamApp> allApps = new ArrayList<>();
 
     public Dashboard() {
+        this(null);
+    }
+
+    public Dashboard(String steamPath) {
         super("Steam Library Fixer");
+        this.currentSteamPath = steamPath;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initUI();
         pack();
