@@ -10,6 +10,10 @@ import javax.swing.event.DocumentListener;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +38,7 @@ public class Dashboard extends JFrame {
         this.currentSteamPath = steamPath;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initUI();
-        setSize(1024, 768);
+        pack();
         setLocationRelativeTo(null);
         loadLibraries(currentSteamPath);
     }
@@ -86,6 +90,16 @@ public class Dashboard extends JFrame {
         changePathButton.addActionListener(e -> changeSteamPath());
         statusBar.add(changePathButton);
         add(statusBar, BorderLayout.SOUTH);
+
+        splitPane.addComponentListener(new java.awt.event.ComponentListener() {
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                splitPane.revalidate();
+                splitPane.repaint();
+            }
+            public void componentMoved(java.awt.event.ComponentEvent e) {}
+            public void componentShown(java.awt.event.ComponentEvent e) {}
+            public void componentHidden(java.awt.event.ComponentEvent e) {}
+        });
     }
 
     private void loadLibraries(String steamPath) {
