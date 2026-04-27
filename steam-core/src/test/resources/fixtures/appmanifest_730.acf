@@ -1,0 +1,15 @@
+"AppState"
+{
+	"appid"		"730"
+	"Universe"		"1"
+	"name"		"Counter-Strike: Global Offensive"
+	"installdir"		"Counter-Strike Global Offensive"
+	"LastUpdated"		"1462547468"
+	"SizeOnDisk"		"17000000000"
+	"StagingSize"		"0"
+	"MountedDepots"
+	{
+		"731"		"205709710082221598"
+		"734"		"5169984513691014102"
+	}
+}

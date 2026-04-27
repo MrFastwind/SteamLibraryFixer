@@ -1,0 +1,14 @@
+"AppState"
+{
+	"appid"		"440"
+	"Universe"		"1"
+	"name"		"Team Fortress 2"
+	"installdir"		"Team Fortress 2"
+	"LastUpdated"		"1462547469"
+	"SizeOnDisk"		"25000000000"
+	"StagingSize"		"0"
+	"MountedDepots"
+	{
+		"441"		"1234567890123456789"
+	}
+}
