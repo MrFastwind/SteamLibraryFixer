@@ -34,22 +34,26 @@ public class Dashboard extends JFrame {
         this.currentSteamPath = steamPath;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         initUI();
-        pack();
+        setSize(1024, 768);
         setLocationRelativeTo(null);
         loadLibraries(currentSteamPath);
     }
 
     private void initUI() {
         setLayout(new BorderLayout());
+        setResizable(true);
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         splitPane.setDividerLocation(250);
+        splitPane.setOneTouchExpandable(true);
+        splitPane.setResizeWeight(0.3);
 
         rootNode = new DefaultMutableTreeNode("Steam Libraries");
         treeModel = new DefaultTreeModel(rootNode);
         libraryTree = new JTree(treeModel);
         libraryTree.setRootVisible(true);
         JScrollPane treeScroll = new JScrollPane(libraryTree);
+        treeScroll.setMinimumSize(new java.awt.Dimension(150, 100));
 
         JPanel rightPanel = new JPanel(new BorderLayout());
 
@@ -66,7 +70,9 @@ public class Dashboard extends JFrame {
 
         appListModel = new DefaultListModel<>();
         appList = new JList<>(appListModel);
-        rightPanel.add(new JScrollPane(appList), BorderLayout.CENTER);
+        JScrollPane appScroll = new JScrollPane(appList);
+        appScroll.setMinimumSize(new java.awt.Dimension(200, 100));
+        rightPanel.add(appScroll, BorderLayout.CENTER);
 
         splitPane.setLeftComponent(treeScroll);
         splitPane.setRightComponent(rightPanel);
