@@ -2,6 +2,7 @@ package io.github.mrfastwind.steamlibraryfixer.core;
 
 import io.github.mrfastwind.vdf.io.VDFReader;
 import io.github.mrfastwind.vdf.nodes.Node;
+import io.github.mrfastwind.vdf.nodes.StringMapper;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -10,6 +11,16 @@ import java.util.List;
 public class SteamVDFWrapper {
 
     private SteamVDFWrapper() {}
+
+    public static class LibraryEntry {
+        public final int libraryId;
+        public final String path;
+        
+        public LibraryEntry(int libraryId, String path) {
+            this.libraryId = libraryId;
+            this.path = path;
+        }
+    }
 
     public static Node readLibraryFolders(File vdfFile) {
         return VDFReader.read(vdfFile);
@@ -24,13 +35,28 @@ public class SteamVDFWrapper {
         if (libraryFolders == null) return paths;
 
         for (Node entry : libraryFolders.children) {
-            String path = findNestedValue(entry, "path");
-            System.out.println("DEBUG: entry.value='" + entry.value + "' path=" + path);
-            if (path != null && !path.isEmpty()) {
-                paths.add(path);
-            }
+            var path = entry.getValue("path");
+            if (path.isPresent() && !path.get().isEmpty()) paths.add(path.get());
         }
         return paths;
+    }
+
+    public static List<LibraryEntry> extractLibraries(Node libraryFolders) {
+        List<LibraryEntry> libraries = new ArrayList<>();
+        if (libraryFolders == null) return libraries;
+
+        for (Node entry : libraryFolders.children) {
+            String key = entry.value;
+            int libraryId;
+            try {
+                libraryId = Integer.parseInt(key);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            var path = entry.getValue("path");
+            if (path.isPresent() && !path.get().isEmpty()) libraries.add(new LibraryEntry(libraryId, path.get()));
+        }
+        return libraries;
     }
 
     public static List<String> extractAppIds(Node libraryFolders) {
@@ -38,40 +64,25 @@ public class SteamVDFWrapper {
         if (libraryFolders == null) return appIds;
 
         for (Node child : libraryFolders.children) {
-            if ("apps".equalsIgnoreCase(stripQuotes(child.value))) {
+            if ("apps".equalsIgnoreCase(child.value)) {
                 for (Node appNode : child.children) {
-                    appIds.add(stripQuotes(appNode.value));
+                    appIds.add(appNode.value);
                 }
                 break;
+            }
+        }
+        if (appIds.isEmpty()) {
+            for (Node libNode : libraryFolders.children) {
+                for (Node child : libNode.children) {
+                    if ("apps".equalsIgnoreCase(child.value)) {
+                        for (Node appNode : child.children) {
+                            appIds.add(appNode.value);
+                        }
+                    }
+                }
             }
         }
         return appIds;
     }
 
-    public static String findValue(Node node, String key) {
-        if (node == null) return null;
-        for (Node child : node.children) {
-            if (key.equalsIgnoreCase(stripQuotes(child.value)) && !child.children.isEmpty()) {
-                return stripQuotes(child.children.get(0).value);
-            }
-        }
-        return null;
-    }
-
-    private static String findNestedValue(Node node, String key) {
-        if (node == null) return null;
-        for (Node child : node.children) {
-            if (key.equalsIgnoreCase(stripQuotes(child.value)) && !child.children.isEmpty()) {
-                return stripQuotes(child.children.get(0).value);
-            }
-        }
-        return null;
-    }
-
-    static String stripQuotes(String s) {
-        if (s != null && s.startsWith("\"") && s.endsWith("\"")) {
-            return s.substring(1, s.length() - 1);
-        }
-        return s;
-    }
 }

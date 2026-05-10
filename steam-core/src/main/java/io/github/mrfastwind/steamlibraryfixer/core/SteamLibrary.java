@@ -3,15 +3,24 @@ package io.github.mrfastwind.steamlibraryfixer.core;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents a single Steam library folder, containing installed apps.
- */
 public class SteamLibrary {
+    private int libraryId;
     private String path;
     private List<SteamApp> apps = new ArrayList<>();
 
-    public SteamLibrary(String path) {
+    public SteamLibrary() {}
+
+    public SteamLibrary(int libraryId, String path) {
+        this.libraryId = libraryId;
         this.path = path;
+    }
+
+    public int getLibraryId() {
+        return libraryId;
+    }
+
+    public void setLibraryId(int libraryId) {
+        this.libraryId = libraryId;
     }
 
     public String getPath() {

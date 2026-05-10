@@ -1,8 +1,5 @@
 package io.github.mrfastwind.steamlibraryfixer.core;
 
-/**
- * Represents a single installed Steam application (game/app).
- */
 public class SteamApp {
     private int appId;
     private String name;
@@ -10,6 +7,7 @@ public class SteamApp {
     private String manifestPath;
     private boolean installed;
     private String installPath;
+    private int libraryId;
 
     public SteamApp() {}
 
@@ -66,6 +64,14 @@ public class SteamApp {
 
     public void setInstallPath(String installPath) {
         this.installPath = installPath;
+    }
+
+    public int getLibraryId() {
+        return libraryId;
+    }
+
+    public void setLibraryId(int libraryId) {
+        this.libraryId = libraryId;
     }
 
     @Override

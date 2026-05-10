@@ -15,6 +15,10 @@ public class ContainerOpenState extends SyntaxState {
             newField(token);
             return;
         }
+        if (token.type() == TokenType.CONTAINER_CLOSE) {
+            containerCloser(token);
+            return;
+        }
         throw new IllegalStateException("Unexpected token in ContainerOpenState: " + token);
     }
 }

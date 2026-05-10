@@ -48,9 +48,9 @@ public class SteamVDFWrapperIntegrationTest {
         Node appState = SteamVDFWrapper.readAppManifest(manifestFile);
         assertNotNull(appState, "AppState should be parsed");
 
-        assertEquals("730", SteamVDFWrapper.findValue(appState, "appid"));
-        assertEquals("Counter-Strike: Global Offensive", SteamVDFWrapper.findValue(appState, "name"));
-        assertEquals("Counter-Strike Global Offensive", SteamVDFWrapper.findValue(appState, "installdir"));
+        assertEquals("730", appState.getValue( "appid").orElseThrow());
+        assertEquals("Counter-Strike: Global Offensive", appState.getValue( "name").orElseThrow());
+        assertEquals("Counter-Strike Global Offensive", appState.getValue( "installdir").orElseThrow());
     }
 
     @Test
@@ -64,8 +64,8 @@ public class SteamVDFWrapperIntegrationTest {
         Node appState = SteamVDFWrapper.readAppManifest(manifestFile);
         assertNotNull(appState);
 
-        assertEquals("440", SteamVDFWrapper.findValue(appState, "appid"));
-        assertEquals("Team Fortress 2", SteamVDFWrapper.findValue(appState, "name"));
+        assertEquals("440", appState.getValue( "appid").orElseThrow());
+        assertEquals("Team Fortress 2", appState.getValue("name").orElseThrow());
     }
 
     @Test

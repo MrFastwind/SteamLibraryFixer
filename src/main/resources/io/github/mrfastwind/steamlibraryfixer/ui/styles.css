@@ -1,0 +1,177 @@
+/* Steam Dark Theme - Steam Library Fixer */
+
+.root {
+    -fx-background-color: #1b2838;
+    -fx-text-fill: #c7d5e0;
+    -fx-font-family: "Segoe UI", "Ubuntu", sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* Menu Bar */
+.menu-bar {
+    -fx-background-color: #171a21;
+    -fx-padding: 2px;
+}
+
+.menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #c7d5e0;
+}
+
+.menu:hover {
+    -fx-background-color: #2a475e;
+}
+
+.menu-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: #c7d5e0;
+}
+
+.menu-item:hover {
+    -fx-background-color: #2a475e;
+}
+
+/* ToolBar */
+.tool-bar {
+    -fx-background-color: #171a21;
+    -fx-padding: 5px 10px;
+}
+
+/* Sidebar */
+#sidebarBox {
+    -fx-background-color: #171a21;
+    -fx-border-color: #2a475e;
+    -fx-border-width: 0 1 0 0;
+}
+
+/* Toggle Buttons - Segmented Style */
+.toggle-button {
+    -fx-background-color: #2a475e;
+    -fx-text-fill: #8f98a0;
+    -fx-padding: 8px 16px;
+    -fx-border-radius: 2px;
+    -fx-background-radius: 2px;
+    -fx-cursor: hand;
+}
+
+.toggle-button:hover {
+    -fx-background-color: #3a5c7e;
+}
+
+.toggle-button:selected {
+    -fx-background-color: #66c0f2;
+    -fx-text-fill: #1b2838;
+}
+
+.toggle-button:selected:hover {
+    -fx-background-color: #5ab8e8;
+}
+
+/* TextField - Search */
+.text-field {
+    -fx-background-color: #2a3f54;
+    -fx-text-fill: #c7d5e0;
+    -fx-prompt-text-fill: #8f98a0;
+    -fx-border-color: #3a5c7e;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+    -fx-padding: 8px;
+}
+
+.text-field:hover {
+    -fx-background-color: #324a5e;
+}
+
+.text-field:focused {
+    -fx-background-color: #3a5c7e;
+    -fx-border-color: #66c0f2;
+}
+
+/* ListView */
+.list-view {
+    -fx-background-color: #171a21;
+    -fx-border-color: transparent;
+}
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #c7d5e0;
+    -fx-padding: 8px 12px;
+}
+
+.list-cell:hover {
+    -fx-background-color: #2a475e;
+}
+
+.list-cell:selected {
+    -fx-background-color: #3a5c7e;
+}
+
+/* TreeView */
+.tree-view {
+    -fx-background-color: #171a21;
+    -fx-border-color: transparent;
+}
+
+.tree-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #c7d5e0;
+    -fx-padding: 8px 12px;
+}
+
+.tree-cell:hover {
+    -fx-background-color: #2a475e;
+}
+
+.tree-cell:selected {
+    -fx-background-color: #3a5c7e;
+}
+
+/* Details Panel */
+#detailsPanel {
+    -fx-background-color: #171a21;
+    -fx-border-color: #2a475e;
+    -fx-border-width: 1 0 0 0;
+}
+
+#detailsGrid Label:first-child {
+    -fx-text-fill: #8f98a0;
+}
+
+#detailsGrid Label {
+    -fx-text-fill: #c7d5e0;
+}
+
+/* Status Bar */
+.tool-bar {
+    -fx-background-color: #171a21;
+    -fx-padding: 5px 10px;
+}
+
+.tool-bar .label {
+    -fx-text-fill: #8f98a0;
+}
+
+/* ScrollBar */
+.scroll-bar {
+    -fx-background-color: #171a21;
+}
+
+.scroll-bar thumb {
+    -fx-background-color: #3a5c7e;
+    -fx-background-radius: 3px;
+}
+
+.scroll-bar thumb:hover {
+    -fx-background-color: #4a6c8e;
+}
+
+/* Menu Items */
+#menuChangePath, #menuRefresh, #menuExit {
+    -fx-text-fill: #c7d5e0;
+}
+
+/* Separator */
+.separator {
+    -fx-background-color: #2a475e;
+}

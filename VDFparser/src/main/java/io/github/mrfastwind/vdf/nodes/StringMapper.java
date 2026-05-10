@@ -6,18 +6,19 @@ public final class StringMapper implements NodeMapper<String> {
     private StringMapper() {}
 
     @Override
-    public String wrap(Node node) {
-        if (node.nodeType != NodeType.PAIR_VALUE) {
-            throw new IllegalArgumentException("Node is not a value");
+    public String unwrap(Node node) throws VDFNodeOperationException {
+        switch (node.nodeType){
+            case PAIR_VALUE -> {return node.value;}
+            case PAIR ->  {
+                if (node.children.isEmpty()) return "";
+                return unwrap(node.children.getFirst());
+            }
+            default -> throw new VDFNodeOperationException("Unsupported node type: " + node.nodeType);
         }
-        if (node.type != TokenType.STRING && node.type != TokenType.INTEGER && node.type != TokenType.FLOAT) {
-            throw new IllegalArgumentException("Node is not a value");
-        }
-        return node.value;
     }
 
     @Override
-    public Node unwrap(String t) {
+    public Node wrap(String t) {
         return new Node(t, TokenType.STRING, NodeType.PAIR_VALUE);
     }
 }

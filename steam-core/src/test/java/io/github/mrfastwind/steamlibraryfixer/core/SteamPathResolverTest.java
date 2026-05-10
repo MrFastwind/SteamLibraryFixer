@@ -43,7 +43,7 @@ public class SteamPathResolverTest {
 
     @Test
     void testLoadAppsForLibraryWithNullPath() {
-        SteamLibrary lib = new SteamLibrary(null);
+        SteamLibrary lib = new SteamLibrary(0, null);
         List<SteamApp> apps = SteamPathResolver.loadAppsForLibrary(lib);
         assertNotNull(apps);
         assertTrue(apps.isEmpty());

@@ -40,6 +40,8 @@ public class SyntaxContextStateMachine {
         newline = false;
         try {
             state.apply(token);
+        } catch (IllegalStateException e) {
+            throw new IllegalStateException("at Line " + line + ": " + e.getMessage() + "\nLast node on stack was: " + stack.getLast().toString(), e);
         } catch (RuntimeException e) {
             // Normalize to a consistent exception type for downstream consumers.
             throw new RuntimeException("at Line " + line + ": " + e.getMessage(), e);

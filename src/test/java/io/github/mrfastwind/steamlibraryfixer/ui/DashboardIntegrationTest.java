@@ -1,88 +1,57 @@
 package io.github.mrfastwind.steamlibraryfixer.ui;
 
+import io.github.mrfastwind.steamlibraryfixer.core.SteamApp;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Disabled;
 import static org.junit.jupiter.api.Assertions.*;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DashboardIntegrationTest {
 
     @Test
-    @Disabled("Requires display - run manually or with Xvfb")
-    void testDashboardCreation() {
-        Dashboard dashboard = new Dashboard();
-        assertNotNull(dashboard);
-        assertEquals("Steam Library Fixer", dashboard.getTitle());
-        dashboard.dispose();
+    void testFilterAppsByName() {
+        MainController controller = new MainController();
+        List<SteamApp> apps = new ArrayList<>();
+        SteamApp app1 = new SteamApp(10, "Counter-Strike: Global Offensive", "csgo", "");
+        SteamApp app2 = new SteamApp(20, "Team Fortress 2", "tf2", "");
+        SteamApp app3 = new SteamApp(30, "Dota 2", "dota2", "");
+        apps.add(app1);
+        apps.add(app2);
+        apps.add(app3);
+
+        List<SteamApp> filtered = filterApps(apps, "counter");
+        assertEquals(1, filtered.size());
+        assertEquals("Counter-Strike: Global Offensive", filtered.get(0).getName());
+
+        filtered = filterApps(apps, "2");
+        assertEquals(2, filtered.size());
+
+        filtered = filterApps(apps, "");
+        assertEquals(3, filtered.size());
     }
 
     @Test
-    @Disabled("Requires display - run manually or with Xvfb")
-    void testDashboardHasCorrectComponents() throws Exception {
-        Dashboard dashboard = new Dashboard();
+    void testFilterAppsById() {
+        List<SteamApp> apps = new ArrayList<>();
+        apps.add(new SteamApp(730, "Counter-Strike 2", "cs2", ""));
+        apps.add(new SteamApp(440, "Team Fortress 2", "tf2", ""));
 
-        Field searchField = Dashboard.class.getDeclaredField("searchField");
-        searchField.setAccessible(true);
-        JTextField search = (JTextField) searchField.get(dashboard);
-        assertNotNull(search, "Search field should exist");
-
-        Field appListField = Dashboard.class.getDeclaredField("appList");
-        appListField.setAccessible(true);
-        JList<?> appList = (JList<?>) appListField.get(dashboard);
-        assertNotNull(appList, "App list should exist");
-
-        dashboard.dispose();
+        List<SteamApp> filtered = filterApps(apps, "730");
+        assertEquals(1, filtered.size());
+        assertEquals(730, filtered.get(0).getAppId());
     }
 
-    @Test
-    void testSearchFilteringLogic() {
-        DefaultListModel<String> model = new DefaultListModel<>();
-        model.addElement("Counter-Strike: Global Offensive");
-        model.addElement("Team Fortress 2");
-        model.addElement("Dota 2");
-
-        JList<String> appList = new JList<>(model);
-
-        JTextField searchField = new JTextField();
-        DefaultListModel<String> originalModel = model;
-
-        searchField.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void removeUpdate(DocumentEvent e) { filter(); }
-            @Override
-            public void changedUpdate(DocumentEvent e) { filter(); }
-
-            private void filter() {
-                String query = searchField.getText().toLowerCase();
-                DefaultListModel<String> filtered = new DefaultListModel<>();
-                for (int i = 0; i < originalModel.getSize(); i++) {
-                    String item = originalModel.getElementAt(i);
-                    if (item.toLowerCase().contains(query)) {
-                        filtered.addElement(item);
-                    }
-                }
-                appList.setModel(filtered);
+    private List<SteamApp> filterApps(List<SteamApp> apps, String query) {
+        String lower = query.toLowerCase();
+        List<SteamApp> result = new ArrayList<>();
+        for (SteamApp app : apps) {
+            if (app.getName() != null && app.getName().toLowerCase().contains(lower)) {
+                result.add(app);
+            } else if (String.valueOf(app.getAppId()).contains(lower)) {
+                result.add(app);
             }
-        });
-
-        assertEquals(3, appList.getModel().getSize());
-
-        searchField.setText("counter");
-        assertEquals(1, appList.getModel().getSize());
-        assertEquals("Counter-Strike: Global Offensive", appList.getModel().getElementAt(0));
-
-        searchField.setText("");
-        assertEquals(3, appList.getModel().getSize());
-    }
-
-    @Test
-    @Disabled("Requires full Swing environment with Steam path - run manually")
-    void testLoadLibrariesWithTestData() {
+        }
+        return result;
     }
 }

@@ -21,17 +21,21 @@ SteamLibraryFixer/
 │       ├── SteamPathResolver.java  # Path detection & resolution
 │       ├── SteamLibrary.java       # Library data model
 │       └── SteamApp.java          # App data model
-└── src/main/java/.../ui/
-    ├── Main.java       # Entry point
-    └── Dashboard.java  # Main UI (JSplitPane with tree + list)
+└── src/
+    ├── main/java/.../ui/
+    │   ├── MainApp.java       # JavaFX Application entry point
+    │   ├── MainController.java # FXML controller with UI logic
+    │   └── ConfigManager.java # Config persistence
+    └── main/resources/.../ui/
+        └── MainLayout.fxml   # JavaFX UI layout (SplitPane + TreeView + ListView)
 ```
 
 ## Building
 
-Requires JDK 17+ (tested with JDK 25). Set `JAVA_HOME` if needed:
+Requires JDK 21+ (JavaFX 21). Set `JAVA_HOME` if needed:
 
 ```bash
-export JAVA_HOME=/path/to/jdk
+export JAVA_HOME=/path/to/jdk-21+
 ./gradlew clean build
 ```
 
@@ -43,13 +47,13 @@ Run tests:
 ## Running
 
 ```bash
-export JAVA_HOME=/path/to/jdk
+export JAVA_HOME=/path/to/jdk-21+
 ./gradlew run
 ```
 
-Or run the built jar:
+Or run the built jar (JavaFX modules must be available):
 ```bash
-java -jar build/libs/SteamLibraryFixer-1.0-SNAPSHOT.jar
+java --add-modules javafx.controls,javafx.fxml,javafx.graphics -jar build/libs/SteamLibraryFixer-1.0-SNAPSHOT.jar
 ```
 
 ## Usage
@@ -80,20 +84,21 @@ The app reads:
 ### Running Tests
 
 ```bash
-JAVA_HOME=/home/fastwind/.jdks/temurin-25.0.3 ./gradlew test
+JAVA_HOME=/home/fastwind/.jdks/temurin-21.0.0 ./gradlew test
 ```
 
 ### Project Structure
 
 - **steam-core**: Reusable library for Steam file operations
 - **VDFparser**: Third-party VDF parsing (submodule)
-- **UI**: Swing-based interface using JSplitPane
+- **UI**: JavaFX interface with FXML layout (SplitPane, TreeView, ListView)
 
 ### Key Classes
 
 - `SteamVDFWrapper`: Reads VDF/ACF files using VDFparser
 - `SteamPathResolver`: Detects OS, finds Steam, resolves libraries
-- `Dashboard`: Main JFrame with two-pane view (tree + list)
+- `MainApp`: JavaFX Application entry point
+- `MainController`: FXML controller handling UI logic and data binding
 
 ## License
 
