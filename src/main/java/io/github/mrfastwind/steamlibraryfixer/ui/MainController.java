@@ -2,9 +2,7 @@ package io.github.mrfastwind.steamlibraryfixer.ui;
 
 import io.github.mrfastwind.steamlibraryfixer.core.SteamApp;
 import io.github.mrfastwind.steamlibraryfixer.core.SteamLibrary;
-import io.github.mrfastwind.steamlibraryfixer.core.SteamLibraryIndex;
 import io.github.mrfastwind.steamlibraryfixer.core.SteamPathResolver;
-import io.github.mrfastwind.steamlibraryfixer.core.StagingOperation;
 
 import javafx.application.Platform;
 import javafx.concurrent.Task;
@@ -63,7 +61,7 @@ public class MainController implements Initializable {
     @FXML private ProgressIndicator loadingIndicator;
 
     private String currentSteamPath;
-    private SteamLibraryIndex libraryIndex;
+    private ISteamRepository steamRepository;
     private List<SteamApp> allApps = new ArrayList<>();
     private boolean isAppsMode = true;
     private SteamApp selectedApp;
@@ -230,7 +228,7 @@ private void setupTreeViewCellFactory() {
         }
 
         List<String> libraryLabels = new ArrayList<>();
-        for (SteamLibrary lib : libraryIndex.getAllLibraries()) {
+        for (SteamLibrary lib : steamRepository.getLibraries().values()) {
             libraryLabels.add("Library " + lib.getLibraryId() + ": " + lib.getPath());
         }
 
@@ -256,7 +254,7 @@ private void setupTreeViewCellFactory() {
     }
 
     private String getStagingLibraryLabel(int libraryId) {
-        SteamLibrary lib = libraryIndex.getLibraryById(libraryId);
+        SteamLibrary lib = steamRepository.getLibraryById(libraryId);
         if (lib != null) {
             return "Library " + lib.getLibraryId() + ": " + lib.getPath();
         }
@@ -278,9 +276,9 @@ private void setupTreeViewCellFactory() {
     }
 
     private void executeStagingOperation(int targetLibraryId, boolean moveFiles) {
-        if (selectedApp == null || libraryIndex == null) return;
+        if (selectedApp == null || steamRepository == null) return;
 
-        SteamLibrary targetLibrary = libraryIndex.getLibraryById(targetLibraryId);
+        SteamLibrary targetLibrary = steamRepository.getLibraryById(targetLibraryId);
         if (targetLibrary == null) {
             showAlert("Error", "Library not found with ID: " + targetLibraryId);
             return;
@@ -292,7 +290,11 @@ private void setupTreeViewCellFactory() {
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws Exception {
-                StagingOperation.changeStagingLibrary(selectedApp, targetLibrary, moveFiles, libraryIndex);
+                if (moveFiles) {
+                    ((SteamRepository) steamRepository).changeStagingLibraryWithMove(selectedApp, targetLibrary);
+                } else {
+                    steamRepository.changeStagingLibrary(selectedApp, targetLibrary);
+                }
                 return null;
             }
 
@@ -384,21 +386,21 @@ private void setupTreeViewCellFactory() {
         pathLabel.setText("Path: " + steamPath);
         statusLabel.setText("Idle");
 
-        libraryIndex = SteamPathResolver.createLibraryIndex(steamPath);
-        
-        if (libraryIndex.getLibraryCount() == 0) {
+        steamRepository = new SteamRepository(steamPath);
+
+        if (steamRepository.getLibraries().isEmpty()) {
             statusLabel.setText("No Steam libraries found at: " + steamPath);
             libraryTree.setRoot(null);
             return;
         }
 
         allApps.clear();
-        allApps.addAll(libraryIndex.getAllApps());
+        allApps.addAll(steamRepository.getApps().values());
 
         TreeItem<Object> root = new TreeItem<>("Steam Libraries");
         root.setExpanded(true);
 
-        for (SteamLibrary lib : libraryIndex.getAllLibraries()) {
+        for (SteamLibrary lib : steamRepository.getLibraries().values()) {
             TreeItem<Object> libNode = new TreeItem<>(lib);
             
             for (SteamApp app : lib.getApps()) {
@@ -412,7 +414,7 @@ private void setupTreeViewCellFactory() {
         libraryTree.setRoot(root);
         showAllApps();
 
-        statusLabel.setText("Loaded " + allApps.size() + " apps from " + libraryIndex.getLibraryCount() + " libraries");
+        statusLabel.setText("Loaded " + allApps.size() + " apps from " + steamRepository.getLibraries().size() + " libraries");
     }
 
     private void filterApps(String query) {
@@ -445,8 +447,8 @@ private void setupTreeViewCellFactory() {
         detailStatus.setText(app.isInstalled() ? "Installed" : "Not Installed");
         
         SteamLibrary stagingLib = null;
-        if (libraryIndex != null) {
-            stagingLib = libraryIndex.getLibraryForApp(app.getAppId());
+        if (steamRepository != null) {
+            stagingLib = steamRepository.getLibraryById(app.getLibraryId());
         }
         if (stagingLib != null) {
             detailStaging.setText("Library " + stagingLib.getLibraryId() + " (" + stagingLib.getPath() + ")");
