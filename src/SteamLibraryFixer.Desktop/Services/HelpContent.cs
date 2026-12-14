@@ -6,7 +6,7 @@ public sealed record DependencyInfo(string Name, string Version, string License,
 public static class HelpContent
 {
     public const string AppName = "Steam Library Fixer";
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
     public const string Author = "MrFastwind";
     public const string RepositoryUrl = "https://github.com/MrFastwind/SteamLibraryFixer";
     public const string LicenseName = "MIT License";
