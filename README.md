@@ -37,6 +37,7 @@ Steam hides most of its library bookkeeping in VDF/ACF text files. When a downlo
 | **Search & filters** | Live search by name or App ID; filter by Library and Storage device; sort by Name, App ID, Size, or Library; Small / Medium / Large card size. |
 | **Linux extras** | `Show Proton/Runtime` toggle (hidden by default); compatibility tool read from `config/config.vdf` (`CompatToolMapping`). |
 | **Space info** | Target library dropdown shows real free space per mount point. Details panel warns in orange when target free space < game size. |
+| **Application icon** | Custom gear-and-wrench icon in the window title/taskbar, top bar, About/notice/guide dialogs, Windows executable, and Linux desktop entry. |
 
 ### Actions
 
@@ -60,10 +61,10 @@ Steam hides most of its library bookkeeping in VDF/ACF text files. When a downlo
 
 Grab the latest archive from [GitHub Releases](https://github.com/MrFastwind/SteamLibraryFixer/releases):
 
-- **Linux x64** — `SteamLibraryFixer-linux-x64.tar.gz`
+- **Linux x64** — `SteamLibraryFixer-linux-x64.tar.gz` (includes `steamlibraryfixer.png` and `steamlibraryfixer.desktop` for menu/desktop integration)
 - **Windows x64** — `SteamLibraryFixer-win-x64.zip`
 
-Both are self-contained single-file builds; no .NET runtime needed. On Linux, mark executable if required: `chmod +x SteamLibraryFixer.Desktop`.
+Both are self-contained single-file builds; no .NET runtime needed. On Linux, mark executable if required: `chmod +x SteamLibraryFixer.Desktop`. To add a desktop shortcut, copy `steamlibraryfixer.png` to `~/.local/share/icons/hicolor/256x256/apps/` and `steamlibraryfixer.desktop` to `~/.local/share/applications/`.
 
 ### Build from source
 
@@ -117,6 +118,7 @@ SteamLibraryFixer/
 │   ├── GUIDES.md                      # In-a-nutshell usage and troubleshooting
 │   ├── DEVELOPMENT.md                 # Developer reference
 │   └── assets/                        # Banner, social preview, architecture, UI mockup
+├── packaging/steamlibraryfixer.desktop # Linux desktop entry
 ├── .github/workflows/build.yml        # CI matrix + tag release automation
 ├── SteamLibraryFixer.slnx
 ├── LICENSE

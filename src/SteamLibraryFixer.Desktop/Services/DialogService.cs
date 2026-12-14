@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using SteamLibraryFixer.Core.Steam;
 
@@ -67,12 +69,24 @@ public sealed class DialogService : IDialogService
         buttons.Children.Add(exit);
 
         var panel = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 16 };
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        header.Children.Add(CreateIcon(44));
+        header.Children.Add(new TextBlock
+        {
+            Text = "Before you continue",
+            FontSize = 20,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brush.Parse("#eaf3fb"),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        panel.Children.Add(header);
         panel.Children.Add(scroll);
         panel.Children.Add(buttons);
 
         var dialog = new Window
         {
             Title = "Notice — Steam Library Fixer",
+            Icon = LoadWindowIcon(),
             Content = panel,
             Width = 780,
             SizeToContent = SizeToContent.Height,
@@ -88,13 +102,17 @@ public sealed class DialogService : IDialogService
     public async Task ShowAboutAsync()
     {
         var panel = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 10 };
-        panel.Children.Add(new TextBlock
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+        titleRow.Children.Add(CreateIcon(64));
+        titleRow.Children.Add(new TextBlock
         {
             Text = $"{HelpContent.AppName} {HelpContent.Version}",
-            FontSize = 20,
+            FontSize = 22,
             FontWeight = FontWeight.Bold,
-            Foreground = Brush.Parse("#66c0f2")
+            Foreground = Brush.Parse("#66c0f2"),
+            VerticalAlignment = VerticalAlignment.Center
         });
+        panel.Children.Add(titleRow);
         panel.Children.Add(new TextBlock
         {
             Text = $"Author: {HelpContent.Author}  ·  License: {HelpContent.LicenseName}",
@@ -153,6 +171,7 @@ public sealed class DialogService : IDialogService
         var dialog = new Window
         {
             Title = "About Steam Library Fixer",
+            Icon = LoadWindowIcon(),
             Content = panel,
             Width = 700,
             SizeToContent = SizeToContent.Height,
@@ -189,6 +208,7 @@ public sealed class DialogService : IDialogService
         var dialog = new Window
         {
             Title = "Guides — In a Nutshell",
+            Icon = LoadWindowIcon(),
             Content = panel,
             Width = 760,
             Height = 680,
@@ -197,6 +217,38 @@ public sealed class DialogService : IDialogService
         };
         close.Click += (_, _) => dialog.Close();
         await dialog.ShowDialog(_owner);
+    }
+
+    private static Bitmap? LoadIconBitmap()
+    {
+        try
+        {
+            return new Bitmap(AssetLoader.Open(new Uri("avares://SteamLibraryFixer.Desktop/Assets/app-icon.png")));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static Avalonia.Controls.Image CreateIcon(double size) => new()
+    {
+        Source = LoadIconBitmap(),
+        Width = size,
+        Height = size,
+        VerticalAlignment = VerticalAlignment.Center
+    };
+
+    private static WindowIcon? LoadWindowIcon()
+    {
+        try
+        {
+            return new WindowIcon(AssetLoader.Open(new Uri("avares://SteamLibraryFixer.Desktop/Assets/app-icon.png")));
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static Window BuildDialog(string title, string message, bool showCancel)
@@ -236,6 +288,7 @@ public sealed class DialogService : IDialogService
         var dialog = new Window
         {
             Title = title,
+            Icon = LoadWindowIcon(),
             Content = panel,
             Width = 680,
             SizeToContent = SizeToContent.Height,

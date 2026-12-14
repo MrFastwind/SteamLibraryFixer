@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>MrFastwind</Authors>
+    <Product>Steam Library Fixer</Product>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/MrFastwind/SteamLibraryFixer</RepositoryUrl>
+  </PropertyGroup>
+</Project>

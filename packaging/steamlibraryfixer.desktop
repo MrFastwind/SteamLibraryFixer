@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Steam Library Fixer
+Comment=Inspect and repair Steam libraries, manifests, and update staging
+Exec=SteamLibraryFixer.Desktop
+Icon=steamlibraryfixer
+Terminal=false
+Categories=Utility;Game;
+StartupWMClass=SteamLibraryFixer.Desktop

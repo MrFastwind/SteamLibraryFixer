@@ -59,6 +59,13 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -o publish/${{ matrix.rid }}
 
+      - name: Add Linux desktop integration files
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cp src/SteamLibraryFixer.Desktop/Assets/app-icon.png publish/linux-x64/steamlibraryfixer.png
+          cp packaging/steamlibraryfixer.desktop publish/linux-x64/
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
