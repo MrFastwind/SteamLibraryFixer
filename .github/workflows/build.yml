@@ -51,10 +51,11 @@ jobs:
           path: tests/SteamLibraryFixer.Core.Tests/TestResults/test-results.trx
           if-no-files-found: ignore
 
-      - name: Publish framework-dependent app
+      - name: Publish single-file framework-dependent app
         run: >
           dotnet publish src/SteamLibraryFixer.Desktop/SteamLibraryFixer.Desktop.csproj
           -c Release -r ${{ matrix.rid }} --self-contained false
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:DebugType=None -p:DebugSymbols=false
           -o publish/${{ matrix.rid }}
 
@@ -95,6 +96,8 @@ jobs:
       - name: Archive release assets
         run: |
           cd release
+          # Artifact upload/download drops the executable bit
+          chmod +x linux-x64/SteamLibraryFixer.Desktop
           tar -czf SteamLibraryFixer-linux-x64.tar.gz linux-x64
           cd win-x64 && zip -r ../SteamLibraryFixer-win-x64.zip . && cd ..
 

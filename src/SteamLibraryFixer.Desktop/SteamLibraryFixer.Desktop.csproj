@@ -12,6 +12,14 @@
     <ApplicationIcon>Assets/app-icon.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <!-- dotnet publish produces one framework-dependent executable instead of a folder of DLLs.
+       Native libraries (Skia, HarfBuzz, ANGLE) are bundled too and extracted on first run. -->
+  <PropertyGroup>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
@@ -26,5 +34,12 @@
   <ItemGroup>
     <ProjectReference Include="..\SteamLibraryFixer.Core\SteamLibraryFixer.Core.csproj" />
   </ItemGroup>
+
+  <!-- The Skia/HarfBuzz packages ship ~100 MB of native PDBs that would land next to the executable. -->
+  <Target Name="ExcludeNativeSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 
 </Project>
