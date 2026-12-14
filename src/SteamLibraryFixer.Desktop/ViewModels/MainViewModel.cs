@@ -23,7 +23,6 @@ public sealed class MainViewModel : ViewModelBase
     private string _selectedCardSize = "Medium";
     private bool _showRuntimes;
     private bool _showNonGames;
-    private double _gridWidth = 1000;
     private readonly Dictionary<string, string> _storageKeyByDisplay = new(StringComparer.Ordinal);
     private GameCardViewModel? _selectedGame;
     private SteamLibrary? _selectedTargetLibrary;
@@ -109,8 +108,7 @@ public sealed class MainViewModel : ViewModelBase
         get => _selectedCardSize;
         set
         {
-            if (!SetProperty(ref _selectedCardSize, value)) return;
-            UpdateCardDimensions();
+            if (SetProperty(ref _selectedCardSize, value)) OnPropertyChanged(nameof(CardTargetWidth));
         }
     }
 
@@ -134,34 +132,12 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Recomputes card width/height from available width so the grid fills the panel.</summary>
-    public void UpdateGridWidth(double width)
+    /// <summary>Preferred outer card width (card plus its margin/padding); the grid panel fits columns to it.</summary>
+    public double CardTargetWidth => SelectedCardSize switch
     {
-        if (width <= 0) return;
-        _gridWidth = width;
-        UpdateCardDimensions();
-    }
-
-    private void UpdateCardDimensions()
-    {
-        int targetWidth = CardTargetWidth(SelectedCardSize);
-        const int gutter = 16; // ListBoxItem margin + padding per card
-        double available = Math.Max(160, _gridWidth - 24); // ListBox horizontal padding + small slack
-        int columns = Math.Max(1, (int)(available / (targetWidth + gutter)));
-        int cardWidth = Math.Max(80, (int)(available / columns) - gutter);
-        int cardHeight = (int)Math.Round(cardWidth * 1.5);
-        foreach (var card in _allCards)
-        {
-            card.CardWidth = cardWidth;
-            card.CardHeight = cardHeight;
-        }
-    }
-
-    private static int CardTargetWidth(string size) => size switch
-    {
-        "Small" => 110,
-        "Large" => 190,
-        _ => 150
+        "Small" => 126,
+        "Large" => 206,
+        _ => 166
     };
 
     public GameCardViewModel? SelectedGame
@@ -402,7 +378,6 @@ public sealed class MainViewModel : ViewModelBase
             _allCards.Add(new GameCardViewModel(app, capsule, libraryLabel, storage.Label, storage.Key));
         }
         _allCards.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-        UpdateCardDimensions();
     }
 
     private void RefreshFilterOptions()

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SteamLibraryFixer.Desktop.ViewModels"
+        xmlns:controls="using:SteamLibraryFixer.Desktop.Controls"
         x:Class="SteamLibraryFixer.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Steam Library Fixer"
@@ -133,19 +134,21 @@
                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate>
-            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+            <controls:CardGridPanel TargetItemWidth="{Binding CardTargetWidth}"/>
           </ItemsPanelTemplate>
         </ListBox.ItemsPanel>
         <ListBox.ItemTemplate>
           <DataTemplate DataType="vm:GameCardViewModel">
-            <StackPanel Width="{Binding CardWidth}" Spacing="3">
-              <Border Width="{Binding CardWidth}" Height="{Binding CardHeight}" CornerRadius="8" ClipToBounds="True" Background="#0e141b">
-                <Panel>
-                  <Image Source="{Binding FallbackIcon}" Width="64" Height="64" Opacity="0.8"
-                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  <Image Source="{Binding Capsule}" Stretch="UniformToFill"/>
-                </Panel>
-              </Border>
+            <StackPanel Spacing="3">
+              <controls:AspectRatioBox HeightRatio="1.5">
+                <Border CornerRadius="8" ClipToBounds="True" Background="#0e141b">
+                  <Panel>
+                    <Image Source="{Binding FallbackIcon}" Width="64" Height="64" Opacity="0.8"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Image Source="{Binding Capsule}" Stretch="UniformToFill"/>
+                  </Panel>
+                </Border>
+              </controls:AspectRatioBox>
               <TextBlock Text="{Binding Name}" Foreground="#c7d5e0" FontWeight="SemiBold"
                          TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" MinHeight="34"/>
               <TextBlock Text="{Binding SizeText}" Classes="muted"/>
