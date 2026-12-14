@@ -7,7 +7,7 @@
         Icon="/Assets/app-icon.png"
         Width="1280" Height="820"
         MinWidth="900" MinHeight="600"
-        Background="#1b2838">
+        Background="#171a21">
   <Window.Resources>
     <ControlTheme x:Key="RoundedGameItem" TargetType="ListBoxItem">
       <Setter Property="Background" Value="#171a21"/>
@@ -122,7 +122,10 @@
 
     <!-- Main content -->
     <Grid ColumnDefinitions="*,360">
-      <ListBox x:Name="GamesList" Grid.Column="0"
+      <!-- Rounded inset so the grid frame matches the rounded cards and controls -->
+      <Border Grid.Column="0" Background="#1b2838" CornerRadius="10" ClipToBounds="True"
+              Margin="12,0,0,0">
+      <ListBox x:Name="GamesList"
                ItemsSource="{Binding Games}"
                SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
                SelectionMode="Single"
@@ -152,8 +155,9 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+      </Border>
 
-      <Border Grid.Column="1" Background="#171a21" BorderBrush="#0e141b" BorderThickness="1,0,0,0">
+      <Border Grid.Column="1" Background="#171a21">
         <Grid>
           <TextBlock Text="Select a game to see details and actions."
                      Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
