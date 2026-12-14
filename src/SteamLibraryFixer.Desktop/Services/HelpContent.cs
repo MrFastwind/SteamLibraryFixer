@@ -9,6 +9,7 @@ public static class HelpContent
     public const string Version = "1.0.0";
     public const string Author = "MrFastwind";
     public const string GitHubProfileUrl = "https://github.com/MrFastwind";
+    public const string RepositoryUrl = "https://github.com/MrFastwind/SteamLibraryFixer";
     public const string LicenseName = "MIT License";
 
     public static readonly IReadOnlyList<DependencyInfo> Dependencies = new[]

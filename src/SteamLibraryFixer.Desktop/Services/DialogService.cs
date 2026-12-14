@@ -125,9 +125,14 @@ public sealed class DialogService : IDialogService
             Foreground = Brush.Parse("#8f98a0")
         });
 
-        var githubButton = new Button { Content = $"GitHub Profile: {HelpContent.GitHubProfileUrl}", HorizontalAlignment = HorizontalAlignment.Left };
+        var links = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var repoButton = new Button { Content = $"GitHub Repository: {HelpContent.RepositoryUrl}" };
+        repoButton.Click += (_, _) => SteamUris.OpenUri(HelpContent.RepositoryUrl);
+        var githubButton = new Button { Content = $"GitHub Profile: {HelpContent.GitHubProfileUrl}" };
         githubButton.Click += (_, _) => SteamUris.OpenUri(HelpContent.GitHubProfileUrl);
-        panel.Children.Add(githubButton);
+        links.Children.Add(repoButton);
+        links.Children.Add(githubButton);
+        panel.Children.Add(links);
 
         panel.Children.Add(new TextBlock
         {
