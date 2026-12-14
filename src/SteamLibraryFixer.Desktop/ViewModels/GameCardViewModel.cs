@@ -13,8 +13,6 @@ public sealed class GameCardViewModel : ViewModelBase
     });
 
     private Bitmap? _capsule;
-    private int _cardWidth = 150;
-    private int _cardHeight = 225;
 
     public SteamApp App { get; }
     public string CapsulePath { get; }
@@ -42,21 +40,6 @@ public sealed class GameCardViewModel : ViewModelBase
 
     /// <summary>Application icon used only when no capsule/header art can be found locally or online.</summary>
     public Bitmap? FallbackIcon => SharedFallbackIcon.Value;
-
-    public int CardWidth
-    {
-        get => _cardWidth;
-        set
-        {
-            if (SetProperty(ref _cardWidth, value)) OnPropertyChanged(nameof(CardHeight));
-        }
-    }
-
-    public int CardHeight
-    {
-        get => _cardHeight;
-        set => SetProperty(ref _cardHeight, value);
-    }
 
     public string SizeText => FormatBytes(App.SizeOnDisk);
 
