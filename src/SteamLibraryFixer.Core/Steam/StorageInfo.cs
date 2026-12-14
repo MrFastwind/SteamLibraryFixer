@@ -77,6 +77,13 @@ public static class StorageInfo
         }
     }
 
+    /// <summary>Stable storage key used for filtering: drive letter on Windows, mount point on Linux/macOS.</summary>
+    public static string GetStorageKey(string path) => GetMountPoint(path);
+
+    /// <summary>
+    /// Human-readable storage label. Windows uses drive letters (e.g. "C: (OS)"); Linux/macOS uses
+    /// the mount point with volume label when available.
+    /// </summary>
     public static string GetStorageLabel(string path)
     {
         if (string.IsNullOrEmpty(path)) return "Unknown storage";
@@ -85,6 +92,11 @@ public static class StorageInfo
         {
             var drive = new DriveInfo(mount);
             string label = drive.IsReady ? drive.VolumeLabel : "";
+            if (OperatingSystem.IsWindows())
+            {
+                string letter = mount.TrimEnd('\\', '/');
+                return string.IsNullOrWhiteSpace(label) ? letter : $"{letter} ({label})";
+            }
             if (!string.IsNullOrWhiteSpace(label)) return $"{label} ({mount})";
         }
         catch

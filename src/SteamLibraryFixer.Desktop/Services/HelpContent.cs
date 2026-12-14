@@ -8,7 +8,6 @@ public static class HelpContent
     public const string AppName = "Steam Library Fixer";
     public const string Version = "1.0.0";
     public const string Author = "MrFastwind";
-    public const string GitHubProfileUrl = "https://github.com/MrFastwind";
     public const string RepositoryUrl = "https://github.com/MrFastwind/SteamLibraryFixer";
     public const string LicenseName = "MIT License";
 
@@ -50,7 +49,7 @@ public static class HelpContent
         1. Close Steam before repairing or moving anything.
         2. On first launch the app detects your Steam folder (or choose it with "Change Path...").
         3. Browse the grid. Use the search box for a game name or App ID.
-        4. Narrow the list with Library, Storage, and Sort dropdowns. Card size controls grid density.
+        4. Narrow the list with the Storage selector (default All storage; Windows drive letters, Linux mount points) and Sort dropdown. Card size controls grid density. Toggle "Show non-game" to reveal soundtracks/software.
         5. Click a card to open its details and action buttons on the right.
         6. Choose a target library in the dropdown (free space is shown for each library). The details panel warns when the target disk has less free space than the game size, and moves are refused if space is insufficient.
 
@@ -96,7 +95,7 @@ public static class HelpContent
         Select the game, click Restore Manifest Backup. Current manifest is saved as .pre-restore.bak.<timestamp>; the original .bak is kept. For libraryfolders.vdf, copy libraryfolders.vdf.bak (or a .bak.* copy) back to config/ while Steam is closed.
 
         NO PREVIEW IMAGES
-        The app first checks Steam's local librarycache, then downloads the 600x900 capsule from Steam's public CDN and caches it under your local app data (steamlibraryfixer/cache/capsules). Offline machines show "No preview".
+        Image order: cached 600x900 capsule → web request to Steam's public CDN for the high-res capsule → local Steam librarycache high-res → web store capsule (616x353 from the Steam store page) → local low-res → web header → app icon placeholder as last fallback. Downloaded art is cached under local app data (steamlibraryfixer/cache/capsules). Offline/missing art ends with the app icon.
 
         WRONG FREE SPACE DISPLAYED
         Free space is resolved from the real mount point of each library path (including separate Linux mounts). Refresh after mounting or unmounting a disk.

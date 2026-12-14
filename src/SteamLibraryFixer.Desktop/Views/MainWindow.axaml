@@ -8,21 +8,46 @@
         Width="1280" Height="820"
         MinWidth="900" MinHeight="600"
         Background="#1b2838">
+  <Window.Resources>
+    <ControlTheme x:Key="RoundedGameItem" TargetType="ListBoxItem">
+      <Setter Property="Background" Value="#171a21"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="4"/>
+      <Setter Property="Margin" Value="4"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_LayoutRoot"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}"
+                  ClipToBounds="True">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="Stretch"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="#223a50"/>
+      </Style>
+      <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="#2a475e"/>
+        <Setter Property="BorderBrush" Value="#66c0f2"/>
+      </Style>
+    </ControlTheme>
+  </Window.Resources>
+
   <Window.Styles>
     <Style Selector="ListBox#GamesList">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="8"/>
     </Style>
-    <Style Selector="ListBox#GamesList ListBoxItem">
-      <Setter Property="Padding" Value="4"/>
-      <Setter Property="Margin" Value="4"/>
-      <Setter Property="CornerRadius" Value="6"/>
-      <Setter Property="Background" Value="#171a21"/>
-    </Style>
-    <Style Selector="ListBox#GamesList ListBoxItem:selected">
-      <Setter Property="Background" Value="#2a475e"/>
-    </Style>
+
     <Style Selector="Button.card">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
@@ -68,16 +93,16 @@
       <WrapPanel Orientation="Horizontal">
         <TextBox Width="260" PlaceholderText="Search games by name or app ID..."
                  Text="{Binding SearchText, Mode=TwoWay}" Margin="0,0,10,0"/>
-        <ComboBox Width="200" ItemsSource="{Binding LibraryFilterOptions}"
-                  SelectedItem="{Binding SelectedLibraryFilter, Mode=TwoWay}" Margin="0,0,10,0"/>
-        <ComboBox Width="170" ItemsSource="{Binding StorageFilterOptions}"
-                  SelectedItem="{Binding SelectedStorageFilter, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <ComboBox Width="300" ItemsSource="{Binding StorageFilterOptions}"
+                  SelectedIndex="{Binding SelectedStorageIndex, Mode=TwoWay}" Margin="0,0,10,0"/>
         <TextBlock Text="Sort:" VerticalAlignment="Center" Classes="muted" Margin="0,0,6,0"/>
         <ComboBox Width="120" ItemsSource="{Binding SortOptions}"
                   SelectedItem="{Binding SelectedSort, Mode=TwoWay}" Margin="0,0,10,0"/>
         <TextBlock Text="Card size:" VerticalAlignment="Center" Classes="muted" Margin="0,0,6,0"/>
         <ComboBox Width="110" ItemsSource="{Binding CardSizeOptions}"
                   SelectedItem="{Binding SelectedCardSize, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <CheckBox Content="Show non-game" IsChecked="{Binding ShowNonGames, Mode=TwoWay}"
+                  Margin="0,0,10,0" VerticalAlignment="Center"/>
         <CheckBox Content="Show Proton/Runtime" IsChecked="{Binding ShowRuntimes, Mode=TwoWay}"
                   IsVisible="{Binding IsLinux}" Margin="0,0,10,0" VerticalAlignment="Center"/>
         <TextBlock Text="{Binding GameCountText}" Classes="muted" VerticalAlignment="Center"/>
@@ -101,6 +126,7 @@
                ItemsSource="{Binding Games}"
                SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
                SelectionMode="Single"
+               ItemContainerTheme="{StaticResource RoundedGameItem}"
                ScrollViewer.HorizontalScrollBarVisibility="Disabled">
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate>
@@ -110,9 +136,10 @@
         <ListBox.ItemTemplate>
           <DataTemplate DataType="vm:GameCardViewModel">
             <StackPanel Width="{Binding CardWidth}" Spacing="3">
-              <Border Width="{Binding CardWidth}" Height="{Binding CardHeight}" CornerRadius="4" ClipToBounds="True" Background="#0e141b">
+              <Border Width="{Binding CardWidth}" Height="{Binding CardHeight}" CornerRadius="8" ClipToBounds="True" Background="#0e141b">
                 <Panel>
-                  <TextBlock Text="No preview" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Image Source="{Binding FallbackIcon}" Width="64" Height="64" Opacity="0.8"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <Image Source="{Binding Capsule}" Stretch="UniformToFill"/>
                 </Panel>
               </Border>
@@ -135,8 +162,10 @@
 
           <ScrollViewer IsVisible="{Binding HasSelectedGame}">
             <StackPanel Margin="16" Spacing="12">
-              <Border Height="220" CornerRadius="6" ClipToBounds="True" Background="#0e141b">
+              <Border Height="220" CornerRadius="10" ClipToBounds="True" Background="#0e141b">
                 <Panel>
+                  <Image Source="{Binding SelectedGame.FallbackIcon}" Width="96" Height="96" Opacity="0.8"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   <Image Source="{Binding SelectedGame.Capsule}" Stretch="UniformToFill"/>
                 </Panel>
               </Border>

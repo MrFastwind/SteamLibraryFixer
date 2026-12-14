@@ -11,7 +11,6 @@ namespace SteamLibraryFixer.Desktop.ViewModels;
 
 public sealed class MainViewModel : ViewModelBase
 {
-    public const string AllLibraries = "All libraries";
     public const string AllStorage = "All storage";
 
     private readonly IDialogService _dialogs;
@@ -19,12 +18,13 @@ public sealed class MainViewModel : ViewModelBase
     private List<GameCardViewModel> _allCards = new();
     private string _steamPath = "";
     private string _searchText = "";
-    private string _selectedLibraryFilter = AllLibraries;
-    private string _selectedStorageFilter = AllStorage;
+    private int _selectedStorageIndex;
     private string _selectedSort = "Name";
     private string _selectedCardSize = "Medium";
     private bool _showRuntimes;
+    private bool _showNonGames;
     private double _gridWidth = 1000;
+    private readonly Dictionary<string, string> _storageKeyByDisplay = new(StringComparer.Ordinal);
     private GameCardViewModel? _selectedGame;
     private SteamLibrary? _selectedTargetLibrary;
     private bool _isBusy;
@@ -33,7 +33,6 @@ public sealed class MainViewModel : ViewModelBase
     private CancellationTokenSource? _imageCts;
 
     public ObservableCollection<GameCardViewModel> Games { get; } = new();
-    public ObservableCollection<string> LibraryFilterOptions { get; } = new();
     public ObservableCollection<string> StorageFilterOptions { get; } = new();
     public ObservableCollection<string> SortOptions { get; } = new() { "Name", "App ID", "Size", "Library" };
     public ObservableCollection<string> CardSizeOptions { get; } = new() { "Small", "Medium", "Large" };
@@ -87,16 +86,16 @@ public sealed class MainViewModel : ViewModelBase
         set { if (SetProperty(ref _searchText, value)) ApplyFilter(); }
     }
 
-    public string SelectedLibraryFilter
+    public int SelectedStorageIndex
     {
-        get => _selectedLibraryFilter;
-        set { if (SetProperty(ref _selectedLibraryFilter, value)) ApplyFilter(); }
-    }
-
-    public string SelectedStorageFilter
-    {
-        get => _selectedStorageFilter;
-        set { if (SetProperty(ref _selectedStorageFilter, value)) ApplyFilter(); }
+        get => _selectedStorageIndex;
+        set
+        {
+            if (_selectedStorageIndex == value) return;
+            _selectedStorageIndex = value;
+            OnPropertyChanged();
+            ApplyFilter();
+        }
     }
 
     public string SelectedSort
@@ -123,6 +122,15 @@ public sealed class MainViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _showRuntimes, value)) ApplyFilter();
+        }
+    }
+
+    public bool ShowNonGames
+    {
+        get => _showNonGames;
+        set
+        {
+            if (SetProperty(ref _showNonGames, value)) ApplyFilter();
         }
     }
 
@@ -259,6 +267,7 @@ public sealed class MainViewModel : ViewModelBase
                   (app.IsRuntime ? "\nEntry type: Proton / runtime" : "")
                 : "";
             return $"App ID: {app.AppId}\n" +
+                   $"Type: {app.Kind}\n" +
                    $"Install dir: {app.InstallDir}\n" +
                    $"Install path: {app.InstallPath}\n" +
                    $"Size on disk: {GameCardViewModel.FormatBytes(app.SizeOnDisk)}\n" +
@@ -376,14 +385,21 @@ public sealed class MainViewModel : ViewModelBase
     private void BuildCardModels()
     {
         _allCards = new List<GameCardViewModel>();
+        var storageCache = new Dictionary<string, (string Key, string Label)>(StringComparer.Ordinal);
         foreach (var app in _index.GetAllApps())
         {
             var lib = _index.GetLibraryById(app.LibraryId);
             string libPath = lib?.Path ?? "";
             string capsule = LibraryCacheResolver.GetCapsulePath(SteamPath, app.AppId) ?? "";
             string libraryLabel = lib != null ? $"Library {lib.LibraryId}" : "Unknown library";
-            string storage = StorageLabel(libPath);
-            _allCards.Add(new GameCardViewModel(app, capsule, libraryLabel, storage));
+            if (!storageCache.TryGetValue(libPath, out var storage))
+            {
+                string key = StorageInfo.GetStorageKey(libPath);
+                string label = StorageInfo.GetStorageLabel(libPath);
+                storage = (key, label);
+                storageCache[libPath] = storage;
+            }
+            _allCards.Add(new GameCardViewModel(app, capsule, libraryLabel, storage.Label, storage.Key));
         }
         _allCards.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
         UpdateCardDimensions();
@@ -391,18 +407,23 @@ public sealed class MainViewModel : ViewModelBase
 
     private void RefreshFilterOptions()
     {
-        LibraryFilterOptions.Clear();
-        LibraryFilterOptions.Add(AllLibraries);
-        foreach (var lib in _index.GetAllLibraries().OrderBy(l => l.LibraryId))
-            LibraryFilterOptions.Add(FilterKeyForLibrary(lib.LibraryId));
-
         StorageFilterOptions.Clear();
+        _storageKeyByDisplay.Clear();
         StorageFilterOptions.Add(AllStorage);
-        foreach (var storage in _allCards.Select(c => c.StorageLabel).Distinct().OrderBy(s => s))
-            StorageFilterOptions.Add(storage);
 
-        SelectedLibraryFilter = AllLibraries;
-        SelectedStorageFilter = AllStorage;
+        foreach (var card in _allCards)
+        {
+            if (_storageKeyByDisplay.ContainsKey(card.StorageLabel)) continue;
+            _storageKeyByDisplay[card.StorageLabel] = card.StorageKey;
+            StorageFilterOptions.Add(card.StorageLabel);
+        }
+
+        // Reset selector to index 0 ("All storage") and force two notifications so the
+        // ComboBox visibly shows the default after the collection rebuild.
+        _selectedStorageIndex = -1;
+        OnPropertyChanged(nameof(SelectedStorageIndex));
+        _selectedStorageIndex = 0;
+        OnPropertyChanged(nameof(SelectedStorageIndex));
 
         int? previousTarget = SelectedTargetLibrary?.LibraryId;
         TargetLibraries.Clear();
@@ -413,10 +434,6 @@ public sealed class MainViewModel : ViewModelBase
                                 ?? TargetLibraries.FirstOrDefault();
     }
 
-    private static string FilterKeyForLibrary(int libraryId) => $"Library {libraryId}";
-
-    private string FilterKeyForLibrary(SteamLibrary lib) => $"Library {lib.LibraryId}";
-
     private static string StorageLabel(string libraryPath) =>
         SteamLibraryFixer.Core.Steam.StorageInfo.GetStorageLabel(libraryPath);
 
@@ -425,7 +442,10 @@ public sealed class MainViewModel : ViewModelBase
         IEnumerable<GameCardViewModel> query = _allCards;
 
         if (!ShowRuntimes)
-            query = query.Where(c => !c.App.IsRuntime);
+            query = query.Where(c => c.App.Kind != AppKind.Runtime && !c.App.IsRuntime);
+
+        if (!ShowNonGames)
+            query = query.Where(c => c.App.Kind == AppKind.Game || c.App.Kind == AppKind.Runtime);
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
@@ -435,16 +455,11 @@ public sealed class MainViewModel : ViewModelBase
                 c.AppId.ToString().Contains(lower));
         }
 
-        if (SelectedLibraryFilter != AllLibraries)
+        if (SelectedStorageIndex > 0 && SelectedStorageIndex < StorageFilterOptions.Count)
         {
-            string expected = SelectedLibraryFilter;
-            query = query.Where(c => c.LibraryLabel == expected);
-        }
-
-        if (SelectedStorageFilter != AllStorage)
-        {
-            string expected = SelectedStorageFilter;
-            query = query.Where(c => c.StorageLabel == expected);
+            string selectedDisplay = StorageFilterOptions[SelectedStorageIndex];
+            if (_storageKeyByDisplay.TryGetValue(selectedDisplay, out string? expectedKey))
+                query = query.Where(c => c.StorageKey == expectedKey);
         }
 
         query = SelectedSort switch
@@ -515,44 +530,97 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Uses a downloaded high-resolution capsule when available, otherwise the local Steam cache
-    /// capsule, upgrading low-resolution local art from the Steam CDN and caching it locally.
+    /// Image source order: cached high-res capsule → web high-res capsule (600x900) →
+    /// local Steam cache high-res → local low-res fallback → web header art → app icon placeholder.
     /// </summary>
     private async Task<Bitmap?> ResolveCapsuleBitmapAsync(int appId, CancellationToken token)
     {
+        // 1. Already downloaded high-quality capsule.
         string cached = ImageCacheService.GetCachedCapsulePath(appId);
         if (File.Exists(cached))
         {
             var cachedBmp = TryLoadBitmap(cached);
             if (cachedBmp != null && cachedBmp.PixelSize.Width >= 500) return cachedBmp;
             cachedBmp?.Dispose();
+            try { File.Delete(cached); } catch { }
         }
 
-        Bitmap? localBmp = null;
-        string? localPath = LibraryCacheResolver.GetCapsulePath(SteamPath, appId);
-        if (localPath != null)
-        {
-            localBmp = TryLoadBitmap(localPath);
-            if (localBmp != null && localBmp.PixelSize.Width >= 500) return localBmp;
-        }
-
+        // 2. Web request for high-quality capsule first.
         string? fetched = null;
         try { fetched = await ImageCacheService.FetchCapsuleAsync(appId, token); }
         catch (OperationCanceledException) { throw; }
-        catch { /* network unavailable: keep local */ }
+        catch { /* network unavailable */ }
 
         if (fetched != null)
         {
             var remoteBmp = TryLoadBitmap(fetched);
-            if (remoteBmp != null && remoteBmp.PixelSize.Width >= 500)
-            {
-                localBmp?.Dispose();
-                return remoteBmp;
-            }
+            if (remoteBmp != null && remoteBmp.PixelSize.Width >= 500) return remoteBmp;
             remoteBmp?.Dispose();
+            try { File.Delete(fetched); } catch { }
         }
 
-        return localBmp;
+        Bitmap? localBmp = null;
+        try
+        {
+            // 3. Local Steam cache high-res accepted immediately; low-res kept as later fallback.
+            string? localPath = LibraryCacheResolver.GetCapsulePath(SteamPath, appId);
+            if (localPath != null)
+            {
+                localBmp = TryLoadBitmap(localPath);
+                if (localBmp != null && localBmp.PixelSize.Width >= 500)
+                {
+                    var high = localBmp;
+                    localBmp = null;
+                    return high;
+                }
+            }
+
+            // 4. Web store capsule (616x353) for apps without a 600x900 library capsule.
+            string? store = null;
+            try { store = await ImageCacheService.FetchStoreCapsuleAsync(appId, token); }
+            catch (OperationCanceledException) { throw; }
+            catch { /* network unavailable */ }
+
+            if (store != null)
+            {
+                var storeBmp = TryLoadBitmap(store);
+                if (storeBmp != null && storeBmp.PixelSize.Width >= 500)
+                {
+                    localBmp?.Dispose();
+                    localBmp = null;
+                    return storeBmp;
+                }
+                storeBmp?.Dispose();
+            }
+
+            // 5. Low-resolution local art before header fallback.
+            if (localBmp != null)
+            {
+                var low = localBmp;
+                localBmp = null;
+                return low;
+            }
+
+            // 6. Web header fallback when no local art was available at all.
+            string? header = null;
+            try { header = await ImageCacheService.FetchHeaderAsync(appId, token); }
+            catch (OperationCanceledException) { throw; }
+            catch { /* network unavailable */ }
+
+            if (header != null)
+            {
+                var headerBmp = TryLoadBitmap(header);
+                if (headerBmp != null) return headerBmp;
+            }
+
+            // 7. App icon placeholder remains when this returns null.
+            return null;
+        }
+        catch (OperationCanceledException)
+        {
+            localBmp?.Dispose();
+            throw;
+        }
     }
 
     private static Bitmap? TryLoadBitmap(string path)

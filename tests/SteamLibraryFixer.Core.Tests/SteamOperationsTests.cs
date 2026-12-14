@@ -211,7 +211,8 @@ public class SteamOperationsTests
     public void BuildsSteamAndImageUrls()
     {
         Assert.Equal("steam://validate/730", SteamUris.ValidateApp(730));
-        Assert.Contains("library_600x900.jpg", ImageCacheService.GetRemoteCapsuleUrls(730)[0]);
+        Assert.Contains("library_600x900_2x.jpg", ImageCacheService.GetRemoteCapsuleUrls(730)[0]);
+        Assert.Contains(ImageCacheService.GetRemoteCapsuleUrls(730), u => u.EndsWith("/library_600x900.jpg"));
         Assert.Contains("/730/", ImageCacheService.GetRemoteCapsuleUrls(730)[0]);
         Assert.EndsWith("730_library_600x900.jpg", ImageCacheService.GetCachedCapsulePath(730));
     }

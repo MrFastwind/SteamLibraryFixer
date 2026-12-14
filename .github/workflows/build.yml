@@ -51,12 +51,11 @@ jobs:
           path: tests/SteamLibraryFixer.Core.Tests/TestResults/test-results.trx
           if-no-files-found: ignore
 
-      - name: Publish self-contained app
+      - name: Publish framework-dependent app
         run: >
           dotnet publish src/SteamLibraryFixer.Desktop/SteamLibraryFixer.Desktop.csproj
-          -c Release -r ${{ matrix.rid }} --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
+          -c Release -r ${{ matrix.rid }} --self-contained false
+          -p:DebugType=None -p:DebugSymbols=false
           -o publish/${{ matrix.rid }}
 
       - name: Add Linux desktop integration files

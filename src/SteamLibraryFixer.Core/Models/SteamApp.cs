@@ -27,6 +27,9 @@ public class SteamApp
     /// <summary>True for Proton / Steam Linux Runtime entries on Linux.</summary>
     public bool IsRuntime { get; set; }
 
+    /// <summary>Heuristic entry classification (game, soundtrack, software, runtime).</summary>
+    public AppKind Kind { get; set; } = AppKind.Game;
+
     public bool IsInstalledState => (StateFlags & 4) != 0;
     public bool IsDownloadingState => (StateFlags & 1024) != 0 || BytesToDownload > BytesDownloaded;
 

@@ -12,10 +12,11 @@ Cross-platform (Linux + Windows) Steam library utility written in C# / .NET 10 w
 
 ## Features
 
-- Game grid with capsule previews: local Steam cache (`appcache/librarycache/<appid>/`), or 600x900 capsule downloaded from Steam's public CDN when missing or under 500 px wide.
+- Game grid with capsule previews, quality-first: cached high-res capsule → web 600x900_2x capsule → local Steam cache high-res → web store capsule (616x353 from Steam store page) → local low-res → web header fallback → app icon placeholder only when nothing else exists.
 - Responsive grid: card widths fill available space, heights at 2:3 ratio, size selector (Small / Medium / Large).
 - Linux: "Show Proton/Runtime" toggle, compatibility tool read from `config/config.vdf` (`CompatToolMapping`).
-- Search by name/App ID; filter by library/storage; sort by name, App ID, size, library.
+- Search by name/App ID; single merged storage selector (Windows drive letters, Linux mount points/partitions; defaults to All storage); Show non-game filter (soundtracks/software heuristics in AppClassifier); sort by name, App ID, size, library.
+- Consistent corner radii via App.axaml styles (buttons/inputs 6, cards/list items 10, images 8-10).
 - **Fix Download State** — `StateFlags=4`, zero download/update counters, normalize `StagingFolder`, remove partial `steamapps/downloading/<appid>`.
 - **Force Move to Library** — free-space preflight (game + caches), copies game files/manifest/shadercache/downloading, updates `StagingFolder` and `libraryfolders.vdf`; deletes source after commit.
 - **Force Move Staging** — copies `steamapps/downloading/<appid>` and `steamapps/temp/<appid>` to target library and sets `StagingFolder`; leaves shader cache untouched.
@@ -35,12 +36,14 @@ dotnet test
 dotnet run --project src/SteamLibraryFixer.Desktop
 ```
 
-Publish self-contained builds:
+Publish small framework-dependent builds (no PDBs, ~25 MB, requires .NET 10 runtime):
 
 ```bash
-dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/linux-x64
-dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/win-x64
 ```
+
+For a self-contained bundle, switch to `--self-contained true` (~105 MB, no runtime install required).
 
 ## CI
 

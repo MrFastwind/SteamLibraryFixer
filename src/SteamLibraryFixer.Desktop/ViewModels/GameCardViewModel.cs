@@ -1,10 +1,17 @@
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using SteamLibraryFixer.Core.Models;
 
 namespace SteamLibraryFixer.Desktop.ViewModels;
 
 public sealed class GameCardViewModel : ViewModelBase
 {
+    private static readonly Lazy<Bitmap?> SharedFallbackIcon = new(() =>
+    {
+        try { return new Bitmap(AssetLoader.Open(new Uri("avares://SteamLibraryFixer.Desktop/Assets/app-icon.png"))); }
+        catch { return null; }
+    });
+
     private Bitmap? _capsule;
     private int _cardWidth = 150;
     private int _cardHeight = 225;
@@ -13,13 +20,15 @@ public sealed class GameCardViewModel : ViewModelBase
     public string CapsulePath { get; }
     public string LibraryLabel { get; }
     public string StorageLabel { get; }
+    public string StorageKey { get; }
 
-    public GameCardViewModel(SteamApp app, string capsulePath, string libraryLabel, string storageLabel)
+    public GameCardViewModel(SteamApp app, string capsulePath, string libraryLabel, string storageLabel, string storageKey)
     {
         App = app;
         CapsulePath = capsulePath;
         LibraryLabel = libraryLabel;
         StorageLabel = storageLabel;
+        StorageKey = storageKey;
     }
 
     public int AppId => App.AppId;
@@ -30,6 +39,9 @@ public sealed class GameCardViewModel : ViewModelBase
         get => _capsule;
         set => SetProperty(ref _capsule, value);
     }
+
+    /// <summary>Application icon used only when no capsule/header art can be found locally or online.</summary>
+    public Bitmap? FallbackIcon => SharedFallbackIcon.Value;
 
     public int CardWidth
     {

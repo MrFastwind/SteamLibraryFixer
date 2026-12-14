@@ -33,8 +33,8 @@ Steam hides most of its library bookkeeping in VDF/ACF text files. When a downlo
 | Area | What you get |
 |---|---|
 | **Library view** | Responsive game grid with capsule previews; card height follows 2:3 ratio and cards fill the window. |
-| **Images** | Uses Steam's local `appcache/librarycache/<appid>/`; if missing or under 500 px wide, downloads the 600x900 capsule from Steam's CDN and caches it locally. |
-| **Search & filters** | Live search by name or App ID; filter by Library and Storage device; sort by Name, App ID, Size, or Library; Small / Medium / Large card size. |
+| **Images** | Quality-first chain: cached 600x900 capsule → web 600x900_2x capsule → local Steam `appcache/librarycache` high-res → web store capsule (`capsule_616x353.jpg` from Steam store page) → local low-res → web header → app icon placeholder only as last fallback. |
+| **Search & filters** | Live search by name or App ID; one unified storage selector (Windows drive letters, Linux mount points/partitions) defaulting to **All storage**; **Show non-game** (soundtracks/software) checkbox; sort by Name, App ID, Size, or Library; Small / Medium / Large card size; consistent rounded corners across cards, buttons, inputs, and dialogs. |
 | **Linux extras** | `Show Proton/Runtime` toggle (hidden by default); compatibility tool read from `config/config.vdf` (`CompatToolMapping`). |
 | **Space info** | Target library dropdown shows real free space per mount point. Details panel warns in orange when target free space < game size. |
 | **Application icon** | Custom gear-and-wrench icon in the window title/taskbar, top bar, About/notice/guide dialogs, Windows executable, and Linux desktop entry. |
@@ -64,7 +64,9 @@ Grab the latest archive from [GitHub Releases](https://github.com/MrFastwind/Ste
 - **Linux x64** — `SteamLibraryFixer-linux-x64.tar.gz` (includes `steamlibraryfixer.png` and `steamlibraryfixer.desktop` for menu/desktop integration)
 - **Windows x64** — `SteamLibraryFixer-win-x64.zip`
 
-Both are self-contained single-file builds; no .NET runtime needed. On Linux, mark executable if required: `chmod +x SteamLibraryFixer.Desktop`. To add a desktop shortcut, copy `steamlibraryfixer.png` to `~/.local/share/icons/hicolor/256x256/apps/` and `steamlibraryfixer.desktop` to `~/.local/share/applications/`.
+Releases are small **framework-dependent** builds (no PDBs, ~25 MB) and require the **.NET 10 Desktop Runtime** (Windows) / **.NET 10 Runtime** (Linux). On Linux, mark executable if required: `chmod +x SteamLibraryFixer.Desktop`. To add a desktop shortcut, copy `steamlibraryfixer.png` to `~/.local/share/icons/hicolor/256x256/apps/` and `steamlibraryfixer.desktop` to `~/.local/share/applications/`.
+
+Prefer a self-contained build (bundles the runtime, ~105 MB, no runtime install required)? Publish with `--self-contained true`; commands below include both variants.
 
 ### Build from source
 
@@ -78,11 +80,18 @@ dotnet test
 dotnet run --project src/SteamLibraryFixer.Desktop
 ```
 
-Publish your own builds:
+Publish your own small framework-dependent builds (default CI, no PDBs):
 
 ```bash
-dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/linux-x64
-dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/win-x64
+```
+
+Self-contained builds (no runtime install needed, ~105 MB):
+
+```bash
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64-selfcontained
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o publish/win-x64-selfcontained
 ```
 
 ## Usage in 20 seconds
@@ -131,7 +140,7 @@ SteamLibraryFixer/
 
 1. Matrix **Ubuntu + Windows**, .NET 10.
 2. Restore, Release build, xUnit tests (TRX artifact).
-3. Self-contained single-file publish for `linux-x64` and `win-x64`.
+3. Small framework-dependent publish for `linux-x64` and `win-x64` (no PDBs, ~25 MB).
 4. Upload build artifacts.
 5. On `v*` tags: create/update a GitHub Release with packaged archives.
 

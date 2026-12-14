@@ -94,6 +94,11 @@ public static class SteamPathResolver
         {
             // Compatibility metadata is optional.
         }
+        try { AppClassifier.Populate(index); }
+        catch
+        {
+            // Classification is heuristic; default is Game.
+        }
 
         return index;
     }

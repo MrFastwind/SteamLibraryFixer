@@ -7,7 +7,7 @@ The same guides are available inside the app via the **Guide** button.
 1. Close Steam before repairing or moving anything.
 2. On first launch, accept the notice. The app detects your Steam folder, or choose it with **Change Path...**.
 3. Browse the grid. Search by game name or App ID.
-4. Narrow the list with Library, Storage, and Sort dropdowns. Card size controls grid density; cards fill the available width.
+4. Narrow the list with the Storage selector (default All storage; Windows uses drive letters, Linux uses mount points) and Sort dropdown. Use Show non-game for soundtracks/software. Card size controls grid density; cards fill the available width.
 5. Click a card to open details and actions on the right.
 6. Pick a target library in the dropdown (free space is shown per library).
 
