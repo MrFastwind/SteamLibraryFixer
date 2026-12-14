@@ -36,7 +36,7 @@ dotnet test
 dotnet run --project src/SteamLibraryFixer.Desktop
 ```
 
-Publish small framework-dependent builds (no PDBs, ~25 MB, requires .NET 10 runtime):
+Publish small framework-dependent builds (one executable per platform, no PDBs, ~30 MB, requires .NET 10 runtime). Single-file settings live in the Desktop project file; native libraries are bundled and extracted on first run:
 
 ```bash
 dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64

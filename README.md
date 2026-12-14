@@ -80,14 +80,14 @@ dotnet test
 dotnet run --project src/SteamLibraryFixer.Desktop
 ```
 
-Publish your own small framework-dependent builds (default CI, no PDBs):
+Publish your own small framework-dependent builds (default CI, no PDBs). Each one is a single executable — no folder of DLLs — that needs the .NET 10 runtime installed:
 
 ```bash
 dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64
 dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained false -p:DebugType=None -p:DebugSymbols=false -o publish/win-x64
 ```
 
-Self-contained builds (no runtime install needed, ~105 MB):
+Self-contained builds (still a single executable, no runtime install needed, ~105 MB):
 
 ```bash
 dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o publish/linux-x64-selfcontained
@@ -140,7 +140,7 @@ SteamLibraryFixer/
 
 1. Matrix **Ubuntu + Windows**, .NET 10.
 2. Restore, Release build, xUnit tests (TRX artifact).
-3. Small framework-dependent publish for `linux-x64` and `win-x64` (no PDBs, ~25 MB).
+3. Single-file framework-dependent publish for `linux-x64` and `win-x64` (no PDBs, ~30 MB).
 4. Upload build artifacts.
 5. On `v*` tags: create/update a GitHub Release with packaged archives.
 
