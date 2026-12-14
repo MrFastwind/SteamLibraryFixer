@@ -1,0 +1,185 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SteamLibraryFixer.Desktop.ViewModels"
+        x:Class="SteamLibraryFixer.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Steam Library Fixer"
+        Icon="/Assets/app-icon.png"
+        Width="1280" Height="820"
+        MinWidth="900" MinHeight="600"
+        Background="#1b2838">
+  <Window.Styles>
+    <Style Selector="ListBox#GamesList">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="8"/>
+    </Style>
+    <Style Selector="ListBox#GamesList ListBoxItem">
+      <Setter Property="Padding" Value="4"/>
+      <Setter Property="Margin" Value="4"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="#171a21"/>
+    </Style>
+    <Style Selector="ListBox#GamesList ListBoxItem:selected">
+      <Setter Property="Background" Value="#2a475e"/>
+    </Style>
+    <Style Selector="Button.card">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#c7d5e0"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#8f98a0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.accent">
+      <Setter Property="Foreground" Value="#66c0f2"/>
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- Top bar -->
+    <Border DockPanel.Dock="Top" Background="#171a21" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Classes="title" Text="Steam Library Fixer" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding SteamPath}" Classes="muted"
+                   VerticalAlignment="Center" Margin="16,0" TextTrimming="CharacterEllipsis"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <Button Content="Audit Library..." Command="{Binding AuditLibraryCommand}"/>
+          <Button Content="Guide" Command="{Binding GuideCommand}"/>
+          <Button Content="About" Command="{Binding AboutCommand}"/>
+          <Button Content="Change Path..." Command="{Binding ChangePathCommand}"/>
+          <Button Content="Refresh" Command="{Binding RefreshCommand}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Filter bar -->
+    <Border DockPanel.Dock="Top" Background="#171a21" Padding="12,0,12,10">
+      <WrapPanel Orientation="Horizontal">
+        <TextBox Width="260" PlaceholderText="Search games by name or app ID..."
+                 Text="{Binding SearchText, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <ComboBox Width="200" ItemsSource="{Binding LibraryFilterOptions}"
+                  SelectedItem="{Binding SelectedLibraryFilter, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <ComboBox Width="170" ItemsSource="{Binding StorageFilterOptions}"
+                  SelectedItem="{Binding SelectedStorageFilter, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <TextBlock Text="Sort:" VerticalAlignment="Center" Classes="muted" Margin="0,0,6,0"/>
+        <ComboBox Width="120" ItemsSource="{Binding SortOptions}"
+                  SelectedItem="{Binding SelectedSort, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <TextBlock Text="Card size:" VerticalAlignment="Center" Classes="muted" Margin="0,0,6,0"/>
+        <ComboBox Width="110" ItemsSource="{Binding CardSizeOptions}"
+                  SelectedItem="{Binding SelectedCardSize, Mode=TwoWay}" Margin="0,0,10,0"/>
+        <CheckBox Content="Show Proton/Runtime" IsChecked="{Binding ShowRuntimes, Mode=TwoWay}"
+                  IsVisible="{Binding IsLinux}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding GameCountText}" Classes="muted" VerticalAlignment="Center"/>
+      </WrapPanel>
+    </Border>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Background="#171a21" Padding="12,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Text="{Binding StatusText}" Foreground="#c7d5e0" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Classes="muted"
+                   VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis"/>
+        <ProgressBar Grid.Column="2" IsIndeterminate="True" Width="120"
+                     IsVisible="{Binding IsBusy}" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+
+    <!-- Main content -->
+    <Grid ColumnDefinitions="*,360">
+      <ListBox x:Name="GamesList" Grid.Column="0"
+               ItemsSource="{Binding Games}"
+               SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
+               SelectionMode="Single"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:GameCardViewModel">
+            <StackPanel Width="{Binding CardWidth}" Spacing="3">
+              <Border Width="{Binding CardWidth}" Height="{Binding CardHeight}" CornerRadius="4" ClipToBounds="True" Background="#0e141b">
+                <Panel>
+                  <TextBlock Text="No preview" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <Image Source="{Binding Capsule}" Stretch="UniformToFill"/>
+                </Panel>
+              </Border>
+              <TextBlock Text="{Binding Name}" Foreground="#c7d5e0" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" MinHeight="34"/>
+              <TextBlock Text="{Binding SizeText}" Classes="muted"/>
+              <TextBlock Text="{Binding LibraryAndStorage}" Classes="muted" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding StateText}" Classes="accent" FontSize="11"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border Grid.Column="1" Background="#171a21" BorderBrush="#0e141b" BorderThickness="1,0,0,0">
+        <Grid>
+          <TextBlock Text="Select a game to see details and actions."
+                     Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     TextWrapping="Wrap" Margin="24" TextAlignment="Center"
+                     IsVisible="{Binding !HasSelectedGame}"/>
+
+          <ScrollViewer IsVisible="{Binding HasSelectedGame}">
+            <StackPanel Margin="16" Spacing="12">
+              <Border Height="220" CornerRadius="6" ClipToBounds="True" Background="#0e141b">
+                <Panel>
+                  <Image Source="{Binding SelectedGame.Capsule}" Stretch="UniformToFill"/>
+                </Panel>
+              </Border>
+              <TextBlock Text="{Binding SelectedGame.Name}" Classes="title" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding SelectedGame.LibraryAndStorage}" Classes="accent" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding SelectedDetails}" Foreground="#c7d5e0" FontSize="12"
+                         TextWrapping="Wrap" LineSpacing="3"/>
+              <StackPanel Spacing="4">
+                <TextBlock Text="Current staging library (StagingFolder)" Classes="muted"/>
+                <TextBlock Text="{Binding SelectedStagingLabel}" Foreground="#c7d5e0" FontSize="12" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <Separator Background="#2a475e"/>
+              <TextBlock Text="Target library" Foreground="#c7d5e0"/>
+              <ComboBox ItemsSource="{Binding TargetLibraries}"
+                        SelectedItem="{Binding SelectedTargetLibrary, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding }" TextTrimming="CharacterEllipsis"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Text="{Binding TargetSpaceInfo}" Classes="muted" TextWrapping="Wrap"
+                         FontSize="11" IsVisible="{Binding !HasSpaceWarning}"/>
+              <TextBlock Text="{Binding TargetSpaceInfo}" Foreground="#ff9900" TextWrapping="Wrap"
+                         FontSize="11" FontWeight="SemiBold" IsVisible="{Binding HasSpaceWarning}"/>
+
+              <Button Content="Fix Download State..." Command="{Binding FixDownloadCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <Button Content="Force Move to Library..." Command="{Binding MoveGameCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <Button Content="Force Move Staging..." Command="{Binding MoveStagingCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <Button Content="Browse Files..." Command="{Binding BrowseFilesCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <Button Content="Verify Files in Steam" Command="{Binding VerifyFilesCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <Button Content="Restore Manifest Backup..." Command="{Binding RestoreBackupCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              <TextBlock Classes="muted" TextWrapping="Wrap"
+                         Text="Steam must be closed before applying changes. Manifests and libraryfolders.vdf are backed up as .bak files."/>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

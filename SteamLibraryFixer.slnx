@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/SteamLibraryFixer.Core/SteamLibraryFixer.Core.csproj" />
+  <Project Path="src/SteamLibraryFixer.Desktop/SteamLibraryFixer.Desktop.csproj" />
+  <Project Path="tests/SteamLibraryFixer.Core.Tests/SteamLibraryFixer.Core.Tests.csproj" />
+</Solution>

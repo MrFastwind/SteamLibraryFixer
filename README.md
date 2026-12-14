@@ -1,105 +1,158 @@
-# Steam Library Fixer
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Steam Library Fixer banner" width="100%">
+</p>
 
-A Java Swing application to manage and fix Steam library folders and staging selections.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-66c0f2?style=flat-square" alt="MIT License"></a>
+  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10"></a>
+  <a href="https://avaloniaui.net/"><img src="https://img.shields.io/badge/Avalonia-12-8b5cf6?style=flat-square" alt="Avalonia 12"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-2a475e?style=flat-square" alt="Linux and Windows">
+  <a href="https://github.com/MrFastwind/SteamLibraryFixer/actions/workflows/build.yml"><img src="https://github.com/MrFastwind/SteamLibraryFixer/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+</p>
+
+<p align="center">
+  <b>Inspect Steam libraries, repair game manifests, move installations safely, and fix update staging — from one clean desktop app.</b>
+</p>
+
+---
+
+## Why this exists
+
+Steam hides most of its library bookkeeping in VDF/ACF text files. When a download gets stuck, an update is staged on the wrong disk, a game folder is moved manually, or a manifest points somewhere odd, the client can show a game as "not installed" or refuse to move it. Steam Library Fixer gives you a clear view of what is on disk and safe, reversible actions to fix it.
+
+- **Safe by design** — Steam-running guard, dry-run plans, path validation, atomic writes, `.bak` + rotated backups, copy-verify-rename, rollback on failure.
+- **Fast to use** — capsule grid, live search, library/storage filters, sorting, per-game actions.
+- **Linux aware** — Proton/runtime toggle, per-game compatibility tool, correct free space per mount point.
+
+<p align="center">
+  <img src="docs/assets/ui-mockup.png" alt="Steam Library Fixer UI" width="92%">
+</p>
 
 ## Features
 
-- **Library Management**: View all Steam libraries configured on your system
-- **App Listing**: Browse installed games/apps across all libraries
-- **Search**: Real-time filtering of applications by name
-- **Path Configuration**: Change Steam installation path via GUI
-- **Cross-Platform**: Supports Linux, Windows, and macOS
+| Area | What you get |
+|---|---|
+| **Library view** | Responsive game grid with capsule previews; card height follows 2:3 ratio and cards fill the window. |
+| **Images** | Uses Steam's local `appcache/librarycache/<appid>/`; if missing or under 500 px wide, downloads the 600x900 capsule from Steam's CDN and caches it locally. |
+| **Search & filters** | Live search by name or App ID; filter by Library and Storage device; sort by Name, App ID, Size, or Library; Small / Medium / Large card size. |
+| **Linux extras** | `Show Proton/Runtime` toggle (hidden by default); compatibility tool read from `config/config.vdf` (`CompatToolMapping`). |
+| **Space info** | Target library dropdown shows real free space per mount point. Details panel warns in orange when target free space < game size. |
 
-## Architecture
+### Actions
+
+| Action | Description |
+|---|---|
+| **Fix Download State** | Resets stuck download/update state: `StateFlags=4`, zeroes counters, normalizes `StagingFolder`, removes partial `steamapps/downloading/<appid>`. |
+| **Force Move to Library** | Preflights free space and conflicts, copies game files, manifest, shader cache, and partial downloads to another library, updates `StagingFolder` + `libraryfolders.vdf`, then removes source. |
+| **Force Move Staging** | For when Steam chose the wrong library for an update: moves staged update files (`steamapps/downloading/<appid>` and `steamapps/temp/<appid>`) and sets `StagingFolder`. Shader cache stays untouched. |
+| **Browse Files** | Opens the game install folder (or manifest folder) in your file manager. |
+| **Verify Files in Steam** | Opens `steam://validate/<appid>` to let Steam revalidate game files. |
+| **Restore Manifest Backup** | Restores the newest manifest backup; current file kept as `.pre-restore.bak.<timestamp>`. |
+| **Audit Library** | Reports missing library paths, `appid`/filename mismatches, missing game folders, invalid `StagingFolder`, orphaned folders, stale partial downloads, duplicate entries, unsafe `installdir`, and free space. |
+
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="Architecture diagram" width="92%">
+</p>
+
+## Quick start
+
+### Download
+
+Grab the latest archive from [GitHub Releases](https://github.com/MrFastwind/SteamLibraryFixer/releases):
+
+- **Linux x64** — `SteamLibraryFixer-linux-x64.tar.gz`
+- **Windows x64** — `SteamLibraryFixer-win-x64.zip`
+
+Both are self-contained single-file builds; no .NET runtime needed. On Linux, mark executable if required: `chmod +x SteamLibraryFixer.Desktop`.
+
+### Build from source
+
+Requires [.NET SDK 10](https://dotnet.microsoft.com/).
+
+```bash
+git clone https://github.com/MrFastwind/SteamLibraryFixer.git
+cd SteamLibraryFixer
+dotnet build
+dotnet test
+dotnet run --project src/SteamLibraryFixer.Desktop
+```
+
+Publish your own builds:
+
+```bash
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o publish/linux-x64
+dotnet publish src/SteamLibraryFixer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/win-x64
+```
+
+## Usage in 20 seconds
+
+1. **Close Steam** before repairing or moving anything.
+2. Accept the first-run notice. The app finds your Steam folder, or pick it with **Change Path...**.
+3. Search or filter to find a game, click its card, pick a target library on the right.
+4. Review the dry-run plan, then apply the action.
+
+Full guides live in the app under **Guide**, and in [`docs/GUIDES.md`](docs/GUIDES.md) (usage + troubleshooting in a nutshell).
+
+## Safety model
+
+- **Never touch files while Steam runs** — operations refuse to start; process detection fails closed.
+- **Manifest `installdir` containment** — empty, rooted, or `..` paths are rejected and flagged by Audit.
+- **No blind deletes** — moves copy to a unique temp directory, verify file count/sizes, rename into place, and delete source only after metadata commits. Failures roll back target copies.
+- **Atomic writes** — `.acf`, `libraryfolders.vdf`, and config are written to a temp file, flushed, validated, then atomically replaced.
+- **Backups** — original `.bak` is preserved; timestamped `.bak.*` copies are rotated (10 kept).
+- **Free-space preflight** — moves are blocked with exact requirement/free values when the target cannot fit the game.
+
+> **Disclaimer:** Steam Library Fixer is free software provided **"AS IS"**, without warranty. It modifies local Steam files and can move/delete game data. Use at your own risk and keep independent backups of important data and saves. See the first-run notice, [`LICENSE`](LICENSE), and [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Steam is a trademark of Valve Corporation; this project is not affiliated with or endorsed by Valve.
+
+## Project structure
 
 ```
 SteamLibraryFixer/
-├── VDFparser/          # Valve Data Format parser submodule
-├── steam-core/         # Core library for Steam file handling
-│   └── core/
-│       ├── SteamVDFWrapper.java    # VDF file reading
-│       ├── SteamPathResolver.java  # Path detection & resolution
-│       ├── SteamLibrary.java       # Library data model
-│       └── SteamApp.java          # App data model
-└── src/
-    ├── main/java/.../ui/
-    │   ├── MainApp.java       # JavaFX Application entry point
-    │   ├── MainController.java # FXML controller with UI logic
-    │   └── ConfigManager.java # Config persistence
-    └── main/resources/.../ui/
-        └── MainLayout.fxml   # JavaFX UI layout (SplitPane + TreeView + ListView)
+├── src/
+│   ├── SteamLibraryFixer.Core/        # VDF parser/writer, Steam resolver, operations, safety
+│   └── SteamLibraryFixer.Desktop/     # Avalonia UI, dialogs, view models, assets/icon
+├── tests/
+│   └── SteamLibraryFixer.Core.Tests/  # xUnit tests + VDF fixtures
+├── docs/
+│   ├── GUIDES.md                      # In-a-nutshell usage and troubleshooting
+│   ├── DEVELOPMENT.md                 # Developer reference
+│   └── assets/                        # Banner, social preview, architecture, UI mockup
+├── .github/workflows/build.yml        # CI matrix + tag release automation
+├── SteamLibraryFixer.slnx
+├── LICENSE
+└── THIRD-PARTY-NOTICES.md
 ```
 
-## Building
+## GitHub automation
 
-Requires JDK 21+ (JavaFX 21). Set `JAVA_HOME` if needed:
+`build.yml` runs on every push, pull request, and manual dispatch:
 
-```bash
-export JAVA_HOME=/path/to/jdk-21+
-./gradlew clean build
-```
+1. Matrix **Ubuntu + Windows**, .NET 10.
+2. Restore, Release build, xUnit tests (TRX artifact).
+3. Self-contained single-file publish for `linux-x64` and `win-x64`.
+4. Upload build artifacts.
+5. On `v*` tags: create/update a GitHub Release with packaged archives.
 
-Run tests:
-```bash
-./gradlew test
-```
+## Dependencies & license
 
-## Running
+Licensed under the **MIT License** — compatible with all dependencies:
 
-```bash
-export JAVA_HOME=/path/to/jdk-21+
-./gradlew run
-```
+| Dependency | Version | License |
+|---|---|---|
+| .NET Runtime | 10.0 | MIT |
+| Avalonia / Desktop / Fluent / Fonts.Inter | 12.2.1 | MIT |
+| Inter font | bundled | SIL OFL 1.1 |
+| xUnit / xunit.runner.visualstudio | 2.9.3 / 3.1.4 | Apache-2.0 |
+| coverlet.collector / Microsoft.NET.Test.Sdk | 6.0.4 / 17.14.1 | MIT |
 
-Or run the built jar (JavaFX modules must be available):
-```bash
-java --add-modules javafx.controls,javafx.fxml,javafx.graphics -jar build/libs/SteamLibraryFixer-1.0-SNAPSHOT.jar
-```
+Full attribution in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
-## Usage
+## Author
 
-1. Launch the application
-2. The status bar shows current Steam path (auto-detected)
-3. Click "Change Path" to select a different Steam installation
-4. Browse libraries in the left tree panel
-5. View apps in the right list panel
-6. Use the search bar to filter apps by name
+**MrFastwind** — [GitHub profile](https://github.com/MrFastwind)
 
-## Steam File Structure
+---
 
-The app reads:
-- `config/libraryfolders.vdf` or `steamapps/libraryfolders.vdf` - Library locations
-- `steamapps/appmanifest_*.acf` - Individual app manifests
-
-## Default Steam Paths
-
-| OS | Path |
-|----|------|
-| Linux | `~/.local/share/Steam`, `~/.steam/steam` |
-| Windows | `C:\Program Files (x86)\Steam` |
-| macOS | `~/Library/Application Support/Steam` |
-
-## Development
-
-### Running Tests
-
-```bash
-JAVA_HOME=/home/fastwind/.jdks/temurin-21.0.0 ./gradlew test
-```
-
-### Project Structure
-
-- **steam-core**: Reusable library for Steam file operations
-- **VDFparser**: Third-party VDF parsing (submodule)
-- **UI**: JavaFX interface with FXML layout (SplitPane, TreeView, ListView)
-
-### Key Classes
-
-- `SteamVDFWrapper`: Reads VDF/ACF files using VDFparser
-- `SteamPathResolver`: Detects OS, finds Steam, resolves libraries
-- `MainApp`: JavaFX Application entry point
-- `MainController`: FXML controller handling UI logic and data binding
-
-## License
-
-MIT
+<p align="center">
+  <sub>Built with .NET 10 and Avalonia 12 · Icon and repository graphics made for this project</sub>
+</p>

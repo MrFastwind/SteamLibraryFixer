@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2838"/>
+      <stop offset="1" stop-color="#141c25"/>
+    </linearGradient>
+    <linearGradient id="art1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a18"/><stop offset="1" stop-color="#af002d"/></linearGradient>
+    <linearGradient id="art2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4a5e"/><stop offset="1" stop-color="#0e141b"/></linearGradient>
+    <linearGradient id="art3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6f5c"/><stop offset="1" stop-color="#0c2f2a"/></linearGradient>
+    <linearGradient id="art4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb800"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+    <linearGradient id="art5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b6cb0"/><stop offset="1" stop-color="#1a365d"/></linearGradient>
+    <linearGradient id="art6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b46c1"/><stop offset="1" stop-color="#2d2046"/></linearGradient>
+    <clipPath id="winclip"><rect width="1200" height="720" rx="20"/></clipPath>
+    <clipPath id="cardclip"><rect width="100%" height="100%" rx="10"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#winclip)">
+    <rect width="1200" height="720" fill="url(#window)"/>
+
+    <!-- Top bar -->
+    <rect width="1200" height="58" fill="#171a21"/>
+    <text x="24" y="36" font-family="Inter, 'Segoe UI', sans-serif" font-size="18" font-weight="800" fill="#c7d5e0">Steam Library Fixer</text>
+    <text x="205" y="35" font-family="Inter, 'Segoe UI', sans-serif" font-size="12" fill="#8f98a0">/home/user/.local/share/Steam</text>
+    <g font-family="Inter, 'Segoe UI', sans-serif" font-size="12" fill="#c7d5e0">
+      <rect x="780" y="15" width="116" height="28" rx="6" fill="#2a475e"/><text x="838" y="34" text-anchor="middle">Audit Library...</text>
+      <rect x="904" y="15" width="60" height="28" rx="6" fill="#2a475e"/><text x="934" y="34" text-anchor="middle">Guide</text>
+      <rect x="972" y="15" width="60" height="28" rx="6" fill="#2a475e"/><text x="1002" y="34" text-anchor="middle">About</text>
+      <rect x="1040" y="15" width="70" height="28" rx="6" fill="#2a475e"/><text x="1075" y="34" text-anchor="middle">Refresh</text>
+    </g>
+
+    <!-- Filter bar -->
+    <rect y="58" width="1200" height="50" fill="#171a21" opacity="0.85"/>
+    <g font-family="Inter, 'Segoe UI', sans-serif" font-size="12">
+      <rect x="24" y="68" width="230" height="30" rx="6" fill="#0e141b" stroke="#2a475e"/><text x="36" y="88" fill="#8f98a0">Search games by name or app ID...</text>
+      <rect x="264" y="68" width="150" height="30" rx="6" fill="#0e141b" stroke="#2a475e"/><text x="278" y="88" fill="#c7d5e0">All libraries ▾</text>
+      <rect x="424" y="68" width="150" height="30" rx="6" fill="#0e141b" stroke="#2a475e"/><text x="438" y="88" fill="#c7d5e0">All storage ▾</text>
+      <rect x="584" y="68" width="120" height="30" rx="6" fill="#0e141b" stroke="#2a475e"/><text x="598" y="88" fill="#c7d5e0">Sort: Name ▾</text>
+      <rect x="714" y="68" width="120" height="30" rx="6" fill="#0e141b" stroke="#2a475e"/><text x="728" y="88" fill="#c7d5e0">Medium ▾</text>
+      <rect x="848" y="76" width="16" height="16" rx="3" fill="#0e141b" stroke="#66c0f2"/>
+      <text x="872" y="89" fill="#c7d5e0">Show Proton/Runtime</text>
+      <text x="1120" y="88" fill="#8f98a0">8 of 8 games</text>
+    </g>
+
+    <!-- Game grid -->
+    <g>
+      <!-- card 1 -->
+      <g transform="translate(24 122)">
+        <rect width="154" height="231" rx="8" fill="#171a21" stroke="#66c0f2" stroke-width="2"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art1)"/>
+          <circle cx="70" cy="76" r="34" fill="#ffffff" opacity="0.18"/>
+          <text x="71" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">CAPSULE ART</text>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Neon Drift</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">24.6 GB</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 0 · Sabrent</text>
+      </g>
+      <!-- card 2 -->
+      <g transform="translate(194 122)">
+        <rect width="154" height="231" rx="8" fill="#171a21"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art2)"/>
+          <circle cx="70" cy="76" r="30" fill="#66c0f2" opacity="0.25"/>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Iron Front</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">61.2 GB</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 1 · NVMe</text>
+      </g>
+      <!-- card 3 -->
+      <g transform="translate(364 122)">
+        <rect width="154" height="231" rx="8" fill="#171a21"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art3)"/>
+          <rect x="30" y="40" width="82" height="82" rx="12" fill="#a4d007" opacity="0.25"/>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Pixel Grove</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">1.8 GB</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 0 · Sabrent</text>
+      </g>
+      <!-- card 4 -->
+      <g transform="translate(24 364)">
+        <rect width="154" height="231" rx="8" fill="#171a21"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art4)"/>
+          <polygon points="30,130 70,40 112,130" fill="#ffffff" opacity="0.2"/>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Sunset Haul</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">38.9 GB</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 0 · Sabrent</text>
+      </g>
+      <!-- card 5 -->
+      <g transform="translate(194 364)">
+        <rect width="154" height="231" rx="8" fill="#171a21"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art5)"/>
+          <circle cx="70" cy="80" r="42" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="4"/>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Deep Signal</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">12.3 GB</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 1 · NVMe</text>
+      </g>
+      <!-- card 6 -->
+      <g transform="translate(364 364)">
+        <rect width="154" height="231" rx="8" fill="#171a21"/>
+        <g transform="translate(6 6)">
+          <rect width="142" height="160" rx="6" fill="url(#art6)"/>
+          <text x="71" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#d9c7ff">PROTON / RUNTIME</text>
+        </g>
+        <text x="8" y="186" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#eaf3fb">Proton 9.0</text>
+        <text x="8" y="203" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Runtime entry</text>
+        <text x="8" y="217" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Library 0 · Sabrent</text>
+      </g>
+    </g>
+
+    <!-- Details panel -->
+    <rect x="560" y="108" width="640" height="580" fill="#171a21"/>
+    <rect x="560" y="108" width="1" height="580" fill="#0e141b"/>
+    <g font-family="Inter, 'Segoe UI', sans-serif">
+      <rect x="588" y="128" width="584" height="180" rx="10" fill="url(#art1)"/>
+      <text x="880" y="225" text-anchor="middle" font-size="22" font-weight="800" fill="#ffffff" opacity="0.85">Neon Drift — hero / capsule</text>
+      <text x="588" y="348" font-size="24" font-weight="800" fill="#eaf3fb">Neon Drift</text>
+      <text x="588" y="374" font-size="13" fill="#66c0f2">Library 0 · Sabrent</text>
+      <text x="588" y="406" font-size="12" fill="#c7d5e0">App ID: 1234560</text>
+      <text x="588" y="424" font-size="12" fill="#c7d5e0">Install dir: Neon Drift</text>
+      <text x="588" y="442" font-size="12" fill="#c7d5e0">Install path: /mnt/steam/steamapps/common/Neon Drift</text>
+      <text x="588" y="460" font-size="12" fill="#c7d5e0">Size on disk: 24.6 GB</text>
+      <text x="588" y="478" font-size="12" fill="#c7d5e0">State flags: 4 (Installed)</text>
+      <text x="588" y="496" font-size="12" fill="#c7d5e0">Manifest backup: available (.bak)</text>
+      <text x="588" y="514" font-size="12" fill="#c7d5e0">Compatibility tool: proton_experimental</text>
+
+      <line x1="588" y1="532" x2="1172" y2="532" stroke="#2a475e"/>
+      <text x="588" y="556" font-size="12" fill="#c7d5e0">Target library</text>
+      <rect x="588" y="566" width="584" height="32" rx="6" fill="#0e141b" stroke="#2a475e"/>
+      <text x="600" y="587" font-size="12" fill="#c7d5e0">Library 1: /mnt/steam2 (45 GB free)</text>
+      <text x="588" y="616" font-size="11" fill="#8f98a0">Space information: game size 24.6 GB · target free 45 GB (enough space).</text>
+
+      <g font-size="12" fill="#c7d5e0">
+        <rect x="588" y="630" width="180" height="30" rx="6" fill="#2a475e"/><text x="678" y="650" text-anchor="middle">Fix Download State...</text>
+        <rect x="778" y="630" width="190" height="30" rx="6" fill="#2a475e"/><text x="873" y="650" text-anchor="middle">Force Move to Library...</text>
+        <rect x="978" y="630" width="194" height="30" rx="6" fill="#2a475e"/><text x="1075" y="650" text-anchor="middle">Force Move Staging...</text>
+      </g>
+    </g>
+
+    <!-- Status bar -->
+    <rect y="692" width="1200" height="28" fill="#171a21"/>
+    <text x="24" y="710" font-family="Inter, sans-serif" font-size="11" fill="#c7d5e0">Loaded 8 apps from 2 libraries</text>
+    <text x="1176" y="710" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="#8f98a0">Idle</text>
+  </g>
+  <rect x="1" y="1" width="1198" height="718" rx="19" fill="none" stroke="#2a475e" stroke-width="2"/>
+</svg>
